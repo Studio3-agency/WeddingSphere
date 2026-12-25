@@ -61,24 +61,20 @@ export function VenuesView({
           className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/35 to-black/20"
         />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-pearl">
-          <p className="text-xs font-medium tracking-[0.18em] text-champagne">
-            Curated Spaces
-          </p>
-          <h1 className="mt-2 font-serif text-4xl font-medium sm:text-5xl">
+          <h1 className="font-serif text-4xl font-medium sm:text-5xl">
             Venues
           </h1>
-          <p className="mt-3 max-w-lg text-sm text-pearl/85">
-            Explore architectural glasshouses, heritage courtyards, and coastal retreats
-            matched to your celebration style and guest count.
+          <p className="mt-2 max-w-md text-sm text-pearl/85">
+            Explore spaces by theme or location.
           </p>
         </div>
       </section>
 
-      {/* Plan your dream venues + Theme / Location tabs */}
+      {/* Theme / Location tabs */}
       <section className="mx-auto max-w-[1160px] px-6 py-16 lg:px-10">
         <div className="text-center">
           <h2 className="font-serif text-3xl font-medium text-obsidian sm:text-4xl">
-            Plan your dream venues
+            Browse Venues
           </h2>
           <div className="mt-6 inline-flex items-center gap-1 rounded-full bg-silk p-1">
             <button
@@ -104,12 +100,6 @@ export function VenuesView({
               Location
             </button>
           </div>
-
-          <p className="mx-auto mt-4 max-w-md text-xs text-slate-muted">
-            {browseTab === 'theme'
-              ? 'Define your mood first — select any theme below to filter matching venues and creative studios.'
-              : 'Select a district or coastal retreat below to inspect curated venues in that destination.'}
-          </p>
         </div>
 
         {/* 3x3 Venue Themes Grid (Planitall Screen 1 layout) */}
@@ -187,65 +177,20 @@ export function VenuesView({
         )}
       </section>
 
-      {/* Find your destination split banner (Planitall Screen 1 bottom band) */}
-      <section className="relative overflow-hidden bg-silk">
-        <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-stretch lg:grid-cols-12">
-          <div className="flex flex-col justify-center px-6 py-16 lg:col-span-5 lg:px-12">
-            <p className="text-xs font-medium tracking-[0.14em] text-champagne-deep">
-              Regional Estates
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-medium text-obsidian sm:text-4xl">
-              Find your destination
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-slate-muted">
-              From sunlit city conservatories in Chamkarmon to historic villas in Siem
-              Reap and cliffside ceremonies along Kep Coast.
-            </p>
-            <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3">
-              {DESTINATION_AREAS.map((item) => {
-                const isActive = selectedArea === item.area;
-                return (
-                  <button
-                    key={item.area}
-                    type="button"
-                    onClick={() => handleAreaPick(item.area)}
-                    className={`flex cursor-pointer items-center justify-between border-b py-2 text-left text-xs font-medium transition-colors ${
-                      isActive
-                        ? 'border-champagne-deep text-obsidian'
-                        : 'border-stone-line text-slate-muted hover:border-obsidian hover:text-obsidian'
-                    }`}
-                  >
-                    <span>{item.area}</span>
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div className="lg:col-span-7">
-            <EditorialImage
-              src={ASSETS.floral}
-              alt="Limestone courtyard wedding aisle overlooking sunlit destination arches"
-              containerClassName="h-[320px] w-full lg:h-full"
-            />
-          </div>
-        </div>
-      </section>
-
       {/* Matched Listings */}
       <section
         id="filtered-venue-results"
-        className="mx-auto max-w-[1320px] px-6 pt-20 pb-6 lg:px-10"
+        className="mx-auto max-w-[1320px] border-t border-stone-line px-6 pt-16 pb-6 lg:px-10"
       >
         <div className="flex flex-col items-start justify-between gap-4 border-b border-stone-line pb-5 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs text-slate-muted tabular-nums">
-              {venueMatches.length} matching {venueMatches.length === 1 ? 'listing' : 'listings'}
-              {selectedTheme !== 'all' ? ` · Theme: ${selectedTheme}` : ''}
-              {selectedArea !== 'all' ? ` · Area: ${selectedArea}` : ''}
+              {venueMatches.length} {venueMatches.length === 1 ? 'listing' : 'listings'}
+              {selectedTheme !== 'all' ? ` · ${selectedTheme}` : ''}
+              {selectedArea !== 'all' ? ` · ${selectedArea}` : ''}
             </p>
             <h2 className="mt-1 font-serif text-3xl font-medium text-obsidian">
-              Curated matches
+              Results
             </h2>
           </div>
 
@@ -265,9 +210,9 @@ export function VenuesView({
 
         {venueMatches.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="font-serif text-2xl text-obsidian">No exact matches for that combination</p>
+            <p className="font-serif text-2xl text-obsidian">No matches found</p>
             <p className="mt-2 text-sm text-slate-muted">
-              Try resetting either the theme or area filter to see nearby houses.
+              Clear your filters to see all listings.
             </p>
             <button
               type="button"

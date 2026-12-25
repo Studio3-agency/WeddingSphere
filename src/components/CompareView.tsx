@@ -39,15 +39,11 @@ export function CompareView({
     <div className="animate-gallery-in mx-auto max-w-[1320px] px-6 py-16 lg:px-10">
       <div className="flex flex-col items-start justify-between gap-4 border-b border-stone-line pb-8 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-medium tracking-[0.14em] text-champagne-deep">
-            Side-by-Side Comparison
-          </p>
-          <h1 className="mt-2 font-serif text-4xl font-medium text-obsidian sm:text-5xl">
-            Compare vendors
+          <h1 className="font-serif text-4xl font-medium text-obsidian sm:text-5xl">
+            Compare
           </h1>
           <p className="mt-2 max-w-xl text-sm text-slate-muted">
-            Evaluate pricing, guest capacity, response times, themes, and included services
-            across up to {MAX_COMPARE_VENDORS} wedding partners in one clear view.
+            Compare up to {MAX_COMPARE_VENDORS} vendors side by side.
           </p>
         </div>
 
@@ -58,7 +54,7 @@ export function CompareView({
               onClick={onLoadSampleTrio}
               className="cursor-pointer whitespace-nowrap rounded-full border border-obsidian px-4 py-2 text-xs font-semibold text-obsidian transition-colors hover:bg-obsidian hover:text-alabaster"
             >
-              Load recommended trio
+              Load sample
             </button>
           )}
           {selected.length > 0 && (
@@ -77,11 +73,10 @@ export function CompareView({
         <div className="my-16 border border-stone-line bg-pearl px-6 py-20 text-center">
           <Scale className="mx-auto h-7 w-7 text-champagne-deep" aria-hidden="true" />
           <h2 className="mt-4 font-serif text-3xl font-medium text-obsidian">
-            Your comparison table is empty
+            Nothing to compare yet
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-slate-muted">
-            Click the scale icon on any vendor or venue card, or load a curated trio to
-            preview side-by-side comparison.
+            Select the scale icon on any listing to add it here.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <button
@@ -89,7 +84,7 @@ export function CompareView({
               onClick={onLoadSampleTrio}
               className="cursor-pointer rounded-full bg-obsidian px-6 py-3 text-xs font-semibold text-alabaster transition-colors hover:bg-champagne-deep"
             >
-              Compare top 3 caterers
+              Load sample
             </button>
           </div>
         </div>
@@ -99,7 +94,7 @@ export function CompareView({
             <thead>
               <tr className="border-b border-stone-line align-top">
                 <th className="w-[210px] py-6 pr-6 text-xs font-semibold tracking-[0.08em] text-slate-muted">
-                  Vendor Profile
+                  Vendor
                 </th>
                 {selected.map((vendor) => (
                   <th key={vendor.id} className="w-[280px] px-4 py-6 font-normal">
@@ -185,7 +180,7 @@ export function CompareView({
               </tr>
 
               <tr className="border-b border-stone-line bg-pearl/50">
-                <td className="py-4 pr-6 text-xs font-semibold text-slate-muted">Rating & Reviews</td>
+                <td className="py-4 pr-6 text-xs font-semibold text-slate-muted">Rating</td>
                 {selected.map((v) => {
                   const isBest = selected.length > 1 && highlights.highestRatingVendorId === v.id;
                   return (
@@ -204,7 +199,7 @@ export function CompareView({
               </tr>
 
               <tr className="border-b border-stone-line">
-                <td className="py-4 pr-6 text-xs font-semibold text-slate-muted">Guest Capacity</td>
+                <td className="py-4 pr-6 text-xs font-semibold text-slate-muted">Capacity</td>
                 {selected.map((v) => {
                   const isBest = selected.length > 1 && highlights.largestCapacityVendorId === v.id;
                   return (
@@ -268,7 +263,7 @@ export function CompareView({
               </tr>
 
               <tr className="border-b border-stone-line bg-pearl/50 align-top">
-                <td className="py-4 pr-6 text-xs font-semibold text-slate-muted">Key Inclusions</td>
+                <td className="py-4 pr-6 text-xs font-semibold text-slate-muted">Included</td>
                 {selected.map((v) => (
                   <td key={v.id} className="px-4 py-4">
                     <ul className="space-y-2 text-xs text-charcoal">
@@ -285,7 +280,7 @@ export function CompareView({
               </tr>
 
               <tr>
-                <td className="py-6 pr-6 text-xs font-semibold text-slate-muted">Next Steps</td>
+                <td className="py-6 pr-6 text-xs font-semibold text-slate-muted">Actions</td>
                 {selected.map((v) => (
                   <td key={v.id} className="px-4 py-6">
                     <div className="flex flex-col gap-2">

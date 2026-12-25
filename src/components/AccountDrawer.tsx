@@ -226,7 +226,7 @@ export function AccountDrawer({
               {role === 'couple' ? 'Buyer Account' : 'Seller Hub'}
             </p>
             <h2 className="font-serif text-2xl font-medium text-obsidian">
-              {role === 'couple' ? 'Sora & Liam' : 'Manage Listings & Orders'}
+              {role === 'couple' ? 'Sora & Liam' : 'Seller Hub'}
             </h2>
           </div>
 
@@ -718,7 +718,7 @@ export function AccountDrawer({
                     Listing Published
                   </h3>
                   <p className="mt-2 text-sm text-slate-muted">
-                    Your service is now live in the Vendors directory and comparison table.
+                    Now live in the marketplace.
                   </p>
                   <button
                     type="button"
@@ -730,14 +730,9 @@ export function AccountDrawer({
                 </div>
               ) : (
                 <form onSubmit={handleAddListing} className="space-y-4" noValidate>
-                  <div className="flex items-center gap-2 text-xs text-slate-muted">
-                    <Store className="h-4 w-4 text-champagne-deep" />
-                    <span>Publish a new wedding service directly to the frontend directory.</span>
-                  </div>
-
                   <div>
                     <label htmlFor="m-name" className="block text-xs font-semibold text-obsidian">
-                      Business / Service Name
+                      Name
                     </label>
                     <input
                       id="m-name"
@@ -786,7 +781,7 @@ export function AccountDrawer({
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label htmlFor="m-area" className="block text-xs font-semibold text-obsidian">
-                        Area / District
+                        Area
                       </label>
                       <input
                         id="m-area"
@@ -815,7 +810,7 @@ export function AccountDrawer({
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label htmlFor="m-price" className="block text-xs font-semibold text-obsidian">
-                        Starting Price (USD)
+                        Starting Price
                       </label>
                       <input
                         id="m-price"
@@ -845,7 +840,7 @@ export function AccountDrawer({
 
                   <div>
                     <label htmlFor="m-tagline" className="block text-xs font-semibold text-obsidian">
-                      Editorial Tagline
+                      Tagline
                     </label>
                     <input
                       id="m-tagline"
@@ -860,7 +855,7 @@ export function AccountDrawer({
 
                   <div>
                     <label htmlFor="m-desc" className="block text-xs font-semibold text-obsidian">
-                      Service Description
+                      Description
                     </label>
                     <textarea
                       id="m-desc"
@@ -877,7 +872,7 @@ export function AccountDrawer({
                     type="submit"
                     className="w-full cursor-pointer rounded-full bg-obsidian px-6 py-3 text-xs font-semibold text-alabaster transition-colors hover:bg-champagne-deep"
                   >
-                    Publish Service Listing
+                    Publish Listing
                   </button>
                 </form>
               )}

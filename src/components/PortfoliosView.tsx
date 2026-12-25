@@ -3,7 +3,6 @@ import { ArrowRight, Heart, Scale, MessageSquare } from 'lucide-react';
 import type { Vendor, VendorCategory } from '../types/wedding';
 import { formatCurrency } from '../utils/marketplace';
 import { EditorialImage } from './EditorialImage';
-import { SignatureCarousel } from './SignatureCarousel';
 
 interface PortfoliosViewProps {
   vendors: Vendor[];
@@ -42,15 +41,11 @@ export function PortfoliosView({
       {/* Editorial Intro (Planitall Screen 3) */}
       <section className="border-b border-stone-line bg-pearl py-16">
         <div className="mx-auto max-w-3xl px-6 text-center">
-          <p className="text-xs font-medium tracking-[0.16em] text-champagne-deep">
-            Independent Sellers on WeddingSphere
-          </p>
-          <h1 className="mt-2 font-serif text-4xl font-medium text-obsidian sm:text-5xl">
-            Merchant Storefronts
+          <h1 className="font-serif text-4xl font-medium text-obsidian sm:text-5xl">
+            Storefronts
           </h1>
-          <p className="mt-4 text-sm leading-relaxed text-slate-muted">
-            Every business on WeddingSphere runs its own storefront — sharing menus, pricing
-            packages, photos, and live availability directly with couples.
+          <p className="mt-3 text-sm leading-relaxed text-slate-muted">
+            Explore independent vendors, stories, and pricing.
           </p>
 
           <div className="mt-8 inline-flex flex-wrap items-center justify-center gap-1 rounded-full bg-silk p-1">
@@ -132,7 +127,7 @@ export function PortfoliosView({
                     onClick={() => onSelectVendor(vendor)}
                     className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-obsidian px-5 py-2.5 text-xs font-semibold text-alabaster transition-colors hover:bg-champagne-deep"
                   >
-                    <span>Discover more</span>
+                    <span>View storefront</span>
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </button>
                   <button
@@ -173,16 +168,6 @@ export function PortfoliosView({
           );
         })}
       </section>
-
-      {/* Bottom Signature Showcase Band */}
-      <div className="border-t border-stone-line bg-pearl/70">
-        <SignatureCarousel
-          title="TOP MARKETPLACE SELLERS"
-          subtitle="Featured Storefronts"
-          vendors={vendors}
-          onSelectVendor={(vendor) => onSelectVendor(vendor)}
-        />
-      </div>
     </div>
   );
 }

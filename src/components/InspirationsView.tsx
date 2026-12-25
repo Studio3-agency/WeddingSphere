@@ -19,7 +19,6 @@ const THEME_TABS: ('all' | VenueTheme)[] = [
   'Botanical',
   'Formal',
   'Vintage',
-  'Eco-Friendly',
 ];
 
 export function InspirationsView({
@@ -56,15 +55,11 @@ export function InspirationsView({
       {/* Searchable Editorial Header (Planitall Screen 4) */}
       <section className="bg-charcoal py-16 text-pearl">
         <div className="mx-auto max-w-3xl px-6 text-center">
-          <p className="text-xs font-medium tracking-[0.16em] text-champagne">
-            Where Imagination Meets Craft
-          </p>
-          <h1 className="mt-2 font-serif text-4xl font-medium sm:text-5xl">
+          <h1 className="font-serif text-4xl font-medium sm:text-5xl">
             Inspirations
           </h1>
           <p className="mt-2 text-sm text-pearl/75">
-            Save cohesive lookbooks and jump straight to the venues, florists, and
-            culinary studios behind every frame.
+            Save lookbooks and discover featured vendors.
           </p>
 
           <div className="mx-auto mt-8 flex max-w-xl items-center rounded-sm bg-pearl px-4 py-2 text-obsidian">
@@ -77,7 +72,7 @@ export function InspirationsView({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search alabaster, courtyard, orchid, portrait..."
+              placeholder="Search lookbooks, themes, palettes..."
               className="w-full bg-transparent px-3 py-1.5 text-sm text-obsidian placeholder:text-slate-muted focus:outline-none"
             />
             {query && (
@@ -267,8 +262,8 @@ export function InspirationsView({
                 />
                 <span>
                   {savedInspirationIds.includes(activeLookbook.id)
-                    ? 'Saved in Wishlist'
-                    : 'Save Lookbook to Wishlist'}
+                    ? 'Saved'
+                    : 'Save Lookbook'}
                 </span>
               </button>
             </div>

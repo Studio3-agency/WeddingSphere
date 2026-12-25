@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Scale, ArrowRight } from 'lucide-react';
 import {
+  ASSETS,
   INITIAL_APPOINTMENTS,
   INITIAL_INSPIRATIONS,
   INITIAL_THREADS,
@@ -41,17 +42,61 @@ interface PersistedState {
   threads: MessageThread[];
 }
 
+const CATEGORY_FALLBACK_IMAGE: Record<string, string> = {
+  Venues: ASSETS.venue,
+  'Catering Services': ASSETS.catering,
+  Embellishment: ASSETS.floral,
+  Entertainment: ASSETS.entertainment,
+  'Media Production': ASSETS.bridal,
+  'Attire and Tailor': ASSETS.bridal,
+};
+
+const SEEDED_VENDORS_BY_ID = new Map(INITIAL_VENDORS.map((v) => [v.id, v]));
+
+function isStaleAssetUrl(url: string): boolean {
+  return url.startsWith('/src/assets/images/') || url.startsWith('/assets/');
+}
+
+function hydrateVendorMedia(vendor: Vendor): Vendor {
+  const seeded = SEEDED_VENDORS_BY_ID.get(vendor.id);
+  if (seeded) {
+    return {
+      ...vendor,
+      image: seeded.image,
+      gallery: seeded.gallery,
+    };
+  }
+
+  const fallback = CATEGORY_FALLBACK_IMAGE[vendor.category] ?? ASSETS.hero;
+  const image = isStaleAssetUrl(vendor.image) ? fallback : vendor.image;
+  const gallery = vendor.gallery.map((url) =>
+    isStaleAssetUrl(url) ? fallback : url
+  );
+
+  return { ...vendor, image, gallery };
+}
+
 function loadInitialState(): PersistedState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedState>;
+      const validInspirationIds = new Set(INITIAL_INSPIRATIONS.map((i) => i.id));
       return {
-        vendors: Array.isArray(parsed.vendors) && parsed.vendors.length > 0 ? parsed.vendors : INITIAL_VENDORS,
-        wishlistIds: Array.isArray(parsed.wishlistIds) ? parsed.wishlistIds : ['glasshouse-pavilion', 'le-charcuterie'],
-        savedInspirationIds: Array.isArray(parsed.savedInspirationIds) ? parsed.savedInspirationIds : ['insp-2'],
+        vendors:
+          Array.isArray(parsed.vendors) && parsed.vendors.length > 0
+            ? parsed.vendors.map(hydrateVendorMedia)
+            : INITIAL_VENDORS,
+        wishlistIds: Array.isArray(parsed.wishlistIds)
+          ? parsed.wishlistIds
+          : ['glasshouse-pavilion', 'le-charcuterie'],
+        savedInspirationIds: Array.isArray(parsed.savedInspirationIds)
+          ? parsed.savedInspirationIds.filter((id) => validInspirationIds.has(id))
+          : ['insp-2'],
         compareIds: Array.isArray(parsed.compareIds) ? parsed.compareIds : [],
-        appointments: Array.isArray(parsed.appointments) ? parsed.appointments : INITIAL_APPOINTMENTS,
+        appointments: Array.isArray(parsed.appointments)
+          ? parsed.appointments
+          : INITIAL_APPOINTMENTS,
         threads: Array.isArray(parsed.threads) ? parsed.threads : INITIAL_THREADS,
       };
     }

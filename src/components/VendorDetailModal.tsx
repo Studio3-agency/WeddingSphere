@@ -168,9 +168,6 @@ export function VendorDetailModal({
               >
                 {vendor.name}
               </h2>
-              <p className="mt-1 text-xs text-slate-muted">
-                Independent seller storefront · Operated by <span className="font-medium text-charcoal">{vendor.ownerName}</span>
-              </p>
             </div>
 
             <button
@@ -227,8 +224,8 @@ export function VendorDetailModal({
             {(
               [
                 { id: 'overview', label: 'Overview' },
-                { id: 'packages', label: 'Pricing & Packages' },
-                { id: 'book', label: 'Book Appointment' },
+                { id: 'packages', label: 'Packages' },
+                { id: 'book', label: 'Book' },
               ] as const
             ).map((tab) => (
               <button
@@ -258,7 +255,7 @@ export function VendorDetailModal({
 
                 {vendor.hasSpecialOffer && vendor.offerLabel && (
                   <div className="border border-champagne/60 bg-champagne-soft/60 px-4 py-3 text-xs text-charcoal">
-                    <span className="font-semibold text-champagne-deep">Seasonal Privilege: </span>
+                    <span className="font-semibold text-champagne-deep">Offer: </span>
                     {vendor.offerLabel}
                   </div>
                 )}
@@ -276,7 +273,7 @@ export function VendorDetailModal({
                   </p>
                   <p className="flex items-center gap-2">
                     <Clock className="h-3.5 w-3.5 shrink-0 text-obsidian" />
-                    <span>Average response: {vendor.responseTime} · Director: {vendor.ownerName}</span>
+                    <span>{vendor.responseTime} · {vendor.ownerName}</span>
                   </p>
                 </div>
 
@@ -372,10 +369,7 @@ export function VendorDetailModal({
                       Appointment Requested
                     </h3>
                     <p className="mt-2 text-sm text-slate-muted">
-                      Your request with {submittedBooking.vendorName} ({submittedBooking.packageName})
-                      for <strong className="text-obsidian">{submittedBooking.date}</strong> at{' '}
-                      <strong className="text-obsidian">{submittedBooking.timeSlot}</strong> is now saved
-                      in your Account under Appointments.
+                      {submittedBooking.vendorName} · {submittedBooking.date} at {submittedBooking.timeSlot}
                     </p>
                     <p className="mt-3 text-xs text-slate-muted tabular-nums">
                       Estimated package: {formatCurrency(submittedBooking.estimatedPrice)} ·{' '}
@@ -538,7 +532,7 @@ export function VendorDetailModal({
                       type="submit"
                       className="w-full cursor-pointer rounded-full bg-obsidian px-6 py-3 text-xs font-semibold tracking-[0.04em] text-alabaster transition-colors hover:bg-champagne-deep"
                     >
-                      Confirm Appointment Request
+                      Request Appointment
                     </button>
                   </form>
                 )}

@@ -35,7 +35,7 @@ export function Header({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const accountAlerts = unreadMessages + (wishlistCount > 0 ? 0 : 0);
+  const accountAlerts = unreadMessages;
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-line/80 bg-alabaster/92 backdrop-blur-md">

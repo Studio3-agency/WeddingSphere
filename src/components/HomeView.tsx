@@ -14,7 +14,6 @@ import { ASSETS } from '../data/seed';
 import type { Vendor, VendorCategory, ViewRoute } from '../types/wedding';
 import { filterAndSortVendors, formatCurrency } from '../utils/marketplace';
 import { EditorialImage } from './EditorialImage';
-import { SignatureCarousel } from './SignatureCarousel';
 
 interface HomeViewProps {
   vendors: Vendor[];
@@ -105,7 +104,7 @@ export function HomeView({
             WEDDINGSPHERE
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-xs font-medium tracking-[0.1em] text-champagne-deep sm:text-[13px]">
-            The Open Wedding Marketplace for Couples &amp; Independent Merchants
+            Wedding Marketplace
           </p>
         </div>
 
@@ -125,7 +124,7 @@ export function HomeView({
                 type="text"
                 value={heroQuery}
                 onChange={(e) => setHeroQuery(e.target.value)}
-                placeholder="Search venues, caterers, photographers, areas..."
+                placeholder="Search venues, vendors, areas..."
                 className="w-full bg-transparent px-3 py-2 text-sm text-obsidian placeholder:text-slate-muted focus:outline-none"
               />
             </div>
@@ -160,11 +159,9 @@ export function HomeView({
 
           <div className="mt-5 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-4 text-xs text-obsidian/85 tabular-nums">
-              <span>{vendors.length} live seller listings</span>
+              <span>{vendors.length} listings</span>
               <span aria-hidden="true">·</span>
-              <span>{uniqueAreasCount} districts &amp; destinations</span>
-              <span aria-hidden="true">·</span>
-              <span>Direct buyer-to-seller chat</span>
+              <span>{uniqueAreasCount} areas</span>
             </div>
 
             <button
@@ -200,16 +197,9 @@ export function HomeView({
       {/* TWO-SIDED PLATFORM SPLIT (replaces boutique agency About Us) */}
       <section className="mx-auto max-w-[1160px] px-6 py-24 lg:px-10">
         <div className="text-center">
-          <p className="text-xs font-medium tracking-[0.16em] text-champagne-deep">
-            Built for Both Sides
-          </p>
-          <h2 className="mt-2 font-sans text-2xl font-bold tracking-[0.04em] text-obsidian sm:text-3xl">
-            One Platform. Two Communities.
+          <h2 className="font-sans text-2xl font-bold tracking-[0.04em] text-obsidian sm:text-3xl">
+            For Couples &amp; Merchants
           </h2>
-          <p className="mx-auto mt-2 max-w-xl font-serif text-lg italic text-slate-muted">
-            WeddingSphere isn’t a single wedding agency — it’s an open marketplace where
-            independent vendors run storefronts and couples transact directly.
-          </p>
         </div>
 
         <div className="mt-14 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-0">
@@ -217,15 +207,13 @@ export function HomeView({
             <div>
               <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-champagne-deep">
                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>For Couples &amp; Families</span>
+                <span>Couples</span>
               </div>
               <h3 className="mt-3 font-serif text-3xl font-medium text-obsidian">
-                Discover, compare, and book direct
+                Discover and book direct
               </h3>
               <p className="mt-3 text-sm leading-[1.8] text-slate-muted">
-                Search independent venues, caterers, florists, and musicians in one place.
-                Compare prices and capacities side by side, save moodboards, message sellers
-                directly, and reserve appointment slots with live status tracking.
+                Browse vendors, compare pricing, message directly, and book appointments.
               </p>
             </div>
             <div className="mt-6 flex flex-wrap gap-3 md:justify-end">
@@ -250,15 +238,13 @@ export function HomeView({
             <div>
               <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-champagne-deep">
                 <Store className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>For Independent Merchants</span>
+                <span>Merchants</span>
               </div>
               <h3 className="mt-3 font-serif text-3xl font-medium text-obsidian">
-                Open your storefront and sell directly
+                Sell directly to couples
               </h3>
               <p className="mt-3 text-sm leading-[1.8] text-slate-muted">
-                Any wedding business can join the marketplace. Create your public storefront,
-                publish packages with transparent pricing, receive incoming booking requests,
-                confirm appointments, and chat directly with prospective couples.
+                Publish your storefront, share packages, and manage booking requests.
               </p>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -279,87 +265,25 @@ export function HomeView({
             </div>
           </div>
         </div>
-
-        {/* 3-Up Monochrome Platform Pillars */}
-        <div className="mt-16 grid grid-cols-1 gap-5 sm:grid-cols-3">
-          <button
-            type="button"
-            onClick={() => onNavigate('vendors')}
-            className="group cursor-pointer text-left"
-          >
-            <EditorialImage
-              src={ASSETS.catering}
-              alt="Independent catering listings in monochrome"
-              monochrome
-              hoverColorize
-              containerClassName="aspect-[16/10] w-full rounded-xs"
-            />
-            <p className="mt-3 text-xs font-semibold text-obsidian transition-colors group-hover:text-champagne-deep">
-              Live Service Marketplace
-            </p>
-            <p className="text-xs text-slate-muted">Browse &amp; compare seller listings</p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('portfolios')}
-            className="group cursor-pointer text-left"
-          >
-            <EditorialImage
-              src={ASSETS.entertainment}
-              alt="Merchant storefront pages in monochrome"
-              monochrome
-              hoverColorize
-              containerClassName="aspect-[16/10] w-full rounded-xs"
-            />
-            <p className="mt-3 text-xs font-semibold text-obsidian transition-colors group-hover:text-champagne-deep">
-              Merchant Storefronts
-            </p>
-            <p className="text-xs text-slate-muted">Dedicated pages run by each vendor</p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('inspirations')}
-            className="group cursor-pointer text-left"
-          >
-            <EditorialImage
-              src={ASSETS.floral}
-              alt="Community wedding inspiration boards in monochrome"
-              monochrome
-              hoverColorize
-              containerClassName="aspect-[16/10] w-full rounded-xs"
-            />
-            <p className="mt-3 text-xs font-semibold text-obsidian transition-colors group-hover:text-champagne-deep">
-              Community Inspirations
-            </p>
-            <p className="text-xs text-slate-muted">Tagged lookbooks linked to sellers</p>
-          </button>
-        </div>
       </section>
 
-      {/* LIVE MARKETPLACE FEED (Facebook Marketplace rhythm in alabaster luxury) */}
+      {/* LIVE MARKETPLACE FEED */}
       <section
         id="live-marketplace-feed"
         className="border-t border-stone-line bg-pearl/70 py-24"
       >
         <div className="mx-auto max-w-[1320px] px-6 lg:px-10">
           <div className="flex flex-col items-start justify-between gap-4 border-b border-stone-line pb-6 lg:flex-row lg:items-end">
-            <div>
-              <p className="text-xs font-medium tracking-[0.14em] text-champagne-deep">
-                Live Listings
-              </p>
-              <h2 className="mt-1 font-serif text-3xl font-medium text-obsidian sm:text-4xl">
-                Trending on the marketplace
-              </h2>
-            </div>
+            <h2 className="font-serif text-3xl font-medium text-obsidian sm:text-4xl">
+              Trending
+            </h2>
 
             <button
               type="button"
               onClick={() => onNavigate('vendors')}
               className="group inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-obsidian transition-colors hover:text-champagne-deep"
             >
-              <span>See all {vendors.length} listings</span>
+              <span>View all</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </button>
           </div>
@@ -423,10 +347,8 @@ export function HomeView({
                     >
                       {vendor.name}
                     </button>
-                    <p className="mt-1 text-xs text-slate-muted">
-                      Listed by <span className="font-medium text-charcoal">{vendor.ownerName}</span>
-                      <span aria-hidden="true" className="mx-1.5">·</span>
-                      <span className="tabular-nums">{vendor.rating.toFixed(1)} rating</span>
+                    <p className="mt-1 text-xs text-slate-muted tabular-nums">
+                      {vendor.rating.toFixed(1)} rating
                     </p>
                   </div>
 
@@ -484,15 +406,6 @@ export function HomeView({
           </div>
         </div>
       </section>
-
-      {/* FEATURED INDEPENDENT STOREFRONTS CAROUSEL */}
-      <SignatureCarousel
-        title="TOP MARKETPLACE SELLERS"
-        subtitle="Featured Independent Storefronts"
-        vendors={vendors}
-        onSelectVendor={(vendor) => onSelectVendor(vendor)}
-        onExploreAll={() => onNavigate('portfolios')}
-      />
     </div>
   );
 }

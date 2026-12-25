@@ -19,52 +19,48 @@ export function Footer({ onNavigate, onOpenMerchant }: FooterProps) {
           <div className="md:col-span-2">
             <p className="text-sm font-bold tracking-[0.22em] text-obsidian">WEDDINGSPHERE</p>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-muted">
-              An open wedding marketplace built to connect couples directly with
-              independent venues, caterers, designers, and performers. Compare offers,
-              message sellers, and book appointments with zero agency middlemen.
+              Connect directly with independent wedding venues and vendors.
             </p>
-            <p className="mt-4 text-xs text-slate-muted">
-              Two-sided platform · Independent merchant storefronts · support@weddingsphere.com
-            </p>
+            <p className="mt-3 text-xs text-slate-muted">support@weddingsphere.com</p>
           </div>
 
           <div>
-            <p className="text-xs font-semibold tracking-[0.1em] text-obsidian">For Couples</p>
+            <p className="text-xs font-semibold tracking-[0.1em] text-obsidian">Couples</p>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-muted">
               <li>
                 <button type="button" onClick={() => jump('vendors')} className="cursor-pointer transition-colors hover:text-obsidian">
-                  Browse Marketplace
+                  Marketplace
                 </button>
               </li>
               <li>
                 <button type="button" onClick={() => jump('venues')} className="cursor-pointer transition-colors hover:text-obsidian">
-                  Find Venues by Area
+                  Venues
                 </button>
               </li>
               <li>
                 <button type="button" onClick={() => jump('compare')} className="cursor-pointer transition-colors hover:text-obsidian">
-                  Compare Listings
+                  Compare
                 </button>
               </li>
               <li>
                 <button type="button" onClick={() => jump('inspirations')} className="cursor-pointer transition-colors hover:text-obsidian">
-                  Community Lookbooks
+                  Inspirations
                 </button>
               </li>
             </ul>
           </div>
 
           <div>
-            <p className="text-xs font-semibold tracking-[0.1em] text-obsidian">For Sellers</p>
+            <p className="text-xs font-semibold tracking-[0.1em] text-obsidian">Sellers</p>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-muted">
               <li>
                 <button type="button" onClick={onOpenMerchant} className="cursor-pointer transition-colors hover:text-obsidian">
-                  Open Seller Hub
+                  Seller Hub
                 </button>
               </li>
               <li>
                 <button type="button" onClick={() => jump('portfolios')} className="cursor-pointer transition-colors hover:text-obsidian">
-                  Merchant Storefronts
+                  Storefronts
                 </button>
               </li>
             </ul>
@@ -86,9 +82,8 @@ export function Footer({ onNavigate, onOpenMerchant }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-stone-line pt-6 text-xs text-slate-muted sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} WeddingSphere. Open Wedding Marketplace Platform.</p>
-          <p>Connecting couples & independent wedding merchants</p>
+        <div className="mt-12 border-t border-stone-line pt-6 text-xs text-slate-muted">
+          <p>© {new Date().getFullYear()} WeddingSphere</p>
         </div>
       </div>
     </footer>

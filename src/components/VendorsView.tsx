@@ -82,8 +82,7 @@ export function VendorsView({
         <div className="relative z-10 mx-auto max-w-2xl px-6 text-center">
           <h1 className="font-serif text-4xl font-medium sm:text-5xl">Marketplace</h1>
           <p className="mt-2 text-sm text-pearl/80">
-            Browse listings posted directly by independent wedding businesses — compare
-            pricing, chat with sellers, and reserve dates without middlemen.
+            Browse services, compare pricing, and book directly.
           </p>
 
           <form
@@ -102,7 +101,7 @@ export function VendorsView({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search catering, lobster, glasshouse, strings, Chamkarmon..."
+              placeholder="Search vendors, services, areas..."
               className="w-full bg-transparent px-3 py-2 text-sm text-obsidian placeholder:text-slate-muted focus:outline-none"
             />
             {query && (
@@ -125,7 +124,7 @@ export function VendorsView({
               onClick={onOpenSellerHub}
               className="cursor-pointer font-semibold text-champagne underline underline-offset-4 transition-colors hover:text-pearl"
             >
-              List a service on WeddingSphere
+              List a service
             </button>
           </div>
         </div>
@@ -161,7 +160,7 @@ export function VendorsView({
                     </h2>
                     {isActive && (
                       <span className="text-xs font-semibold text-champagne-deep">
-                        Active filter
+                        Active
                       </span>
                     )}
                   </div>
@@ -169,7 +168,7 @@ export function VendorsView({
                     {cat.description}
                   </p>
                   <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-obsidian transition-colors group-hover:text-champagne-deep">
-                    <span>Discover more</span>
+                    <span>Explore</span>
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </span>
                 </div>
@@ -328,7 +327,7 @@ export function VendorsView({
                       {vendor.tagline}
                     </p>
                     <p className="mt-2 text-xs text-slate-muted tabular-nums">
-                      Listed by <span className="font-medium text-charcoal">{vendor.ownerName}</span> · {vendor.rating.toFixed(1)} ({vendor.reviewCount}) · Up to {vendor.capacityMax} guests
+                      {vendor.rating.toFixed(1)} ({vendor.reviewCount}) · Up to {vendor.capacityMax} guests
                     </p>
                   </div>
 
