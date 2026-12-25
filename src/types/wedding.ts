@@ -2,7 +2,6 @@ export type ViewRoute =
   | 'home'
   | 'venues'
   | 'vendors'
-  | 'portfolios'
   | 'inspirations'
   | 'compare';
 
@@ -30,7 +29,34 @@ export type VenueTheme =
   | 'Traditional'
   | 'Eco-Friendly';
 
+export type MerchantRoute = 'dashboard' | 'provider' | 'orders' | 'inbox';
+
 export type UserRole = 'couple' | 'merchant';
+
+export interface Account {
+  id: string;
+  role: UserRole;
+  name: string;
+  email: string;
+  businessName?: string;
+  avatarUrl?: string;
+}
+
+export interface ProviderService {
+  id: string;
+  category: VendorCategory;
+  title: string;
+  tagline: string;
+  description: string;
+  startingPrice: number;
+  capacityMin: number;
+  capacityMax: number;
+  offerLabel?: string;
+  inclusions: string[];
+  packages: ServicePackage[];
+}
+
+export type CompareByCategory = Partial<Record<VendorCategory, string[]>>;
 
 export interface ServicePackage {
   id: string;
@@ -68,6 +94,8 @@ export interface Vendor {
   packages: ServicePackage[];
   signatureDishOrWork: string;
   ownerName: string;
+  avatarUrl?: string;
+  services?: ProviderService[];
 }
 
 export interface CategoryShowcase {

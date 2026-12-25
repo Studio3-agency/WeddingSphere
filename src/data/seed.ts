@@ -4,6 +4,7 @@ import type {
   CategoryShowcase,
   InspirationItem,
   MessageThread,
+  ProviderService,
   ThemeCardItem,
   Vendor,
   VendorCategory,
@@ -25,7 +26,7 @@ export const ASSETS = {
   bridal: bridalPortrait,
 };
 
-export const INITIAL_VENDORS: Vendor[] = [
+export const BASE_VENDORS: Vendor[] = [
   {
     id: 'le-charcuterie',
     name: 'Le Charcuterie',
@@ -567,6 +568,207 @@ export const INITIAL_VENDORS: Vendor[] = [
     ownerName: 'Chantrea Ly',
   },
 ];
+
+const EXTRA_SERVICES_BY_VENDOR: Record<string, ProviderService[]> = {
+  'glasshouse-pavilion': [
+    {
+      id: 'gp-catering',
+      category: 'Catering Services',
+      title: 'In-House Banquet Dining',
+      tagline: 'Seasonal plated menus & champagne towers',
+      description: 'Dedicated conservatory kitchen serving French-Khmer tasting dinners.',
+      startingPrice: 3200,
+      capacityMin: 60,
+      capacityMax: 320,
+      offerLabel: 'Free tasting for 4 when booked with venue',
+      inclusions: ['4-course tasting menu', 'Glassware & linens', 'Full service brigade'],
+      packages: [
+        {
+          id: 'gp-cat-classic',
+          name: 'Classic Banquet',
+          price: 3200,
+          summary: 'Up to 100 guests · 4-course plated dinner',
+          deliverables: ['Canapé reception', '4-course dinner', 'Service team'],
+        },
+        {
+          id: 'gp-cat-gala',
+          name: 'Estate Gala',
+          price: 6400,
+          summary: 'Up to 250 guests · Tasting menu & open bar',
+          deliverables: ['Champagne tower', '5-course menu', 'Sommelier pairing'],
+        },
+      ],
+    },
+    {
+      id: 'gp-floral',
+      category: 'Embellishment',
+      title: 'Conservatory Floral & Styling',
+      tagline: 'Botanical arches & sculptural table styling',
+      description: 'Custom floral architecture designed specifically for the glasshouse space.',
+      startingPrice: 1850,
+      capacityMin: 40,
+      capacityMax: 320,
+      inclusions: ['Ceremony arch', 'Bridal bouquet', 'Centerpieces & candles'],
+      packages: [
+        {
+          id: 'gp-fl-suite',
+          name: 'Botanical Suite',
+          price: 1850,
+          summary: 'Ceremony arch + 12 guest tables',
+          deliverables: ['Floral plinths', 'Table runners', 'Taper candles'],
+        },
+      ],
+    },
+    {
+      id: 'gp-music',
+      category: 'Entertainment',
+      title: 'Resident Strings & Acoustic Duo',
+      tagline: 'Live ceremony strings & reception jazz',
+      description: 'Curated musicians with built-in conservatory acoustics and sound checks.',
+      startingPrice: 1200,
+      capacityMin: 40,
+      capacityMax: 320,
+      inclusions: ['Acoustic sound system', 'Ceremony + cocktail sets', 'Custom song request'],
+      packages: [
+        {
+          id: 'gp-mus-duo',
+          name: 'Ceremony & Cocktail',
+          price: 1200,
+          summary: '3 hours live acoustic performance',
+          deliverables: ['Violin & piano duo', 'Sound engineering'],
+        },
+      ],
+    },
+  ],
+  'le-charcuterie': [
+    {
+      id: 'lc-decor',
+      category: 'Decoration and Lighting',
+      title: 'Tablescape & Candlelight Styling',
+      tagline: 'Porcelain, linen, brass & taper candle staging',
+      description: 'Complete reception table dressing coordinated directly with your menu.',
+      startingPrice: 1400,
+      capacityMin: 30,
+      capacityMax: 350,
+      inclusions: ['Chargers & cutlery', 'Pressed linens', 'Warm candlelight design'],
+      packages: [
+        {
+          id: 'lc-dec-std',
+          name: 'Table Dressing',
+          price: 1400,
+          summary: 'Full styling for up to 150 guests',
+          deliverables: ['Porcelain place settings', 'Brass flatware', 'Menu stationery'],
+        },
+      ],
+    },
+    {
+      id: 'lc-cakes',
+      category: 'Cakes',
+      title: 'Wedding Patisserie & Tiered Cakes',
+      tagline: 'Minimal buttercream & botanical sugar tiers',
+      description: 'Hand-crafted multi-tier cakes and French pastry dessert tables.',
+      startingPrice: 680,
+      capacityMin: 30,
+      capacityMax: 300,
+      inclusions: ['Cake tasting box', 'Delivery & setup', 'Floral cake dressing'],
+      packages: [
+        {
+          id: 'lc-cake-3tier',
+          name: 'Three-Tier Signature',
+          price: 680,
+          summary: 'Serves 80–120 guests',
+          deliverables: ['Custom flavor pairing', 'On-site stand styling'],
+        },
+      ],
+    },
+  ],
+  'the-ov-club': [
+    {
+      id: 'ov-music',
+      category: 'Entertainment',
+      title: 'Evening Jazz & Vinyl Selector',
+      tagline: 'Live jazz trio transitioning to late-night sets',
+      description: 'Seamless reception soundtrack from dinner service through after-party.',
+      startingPrice: 1650,
+      capacityMin: 40,
+      capacityMax: 280,
+      inclusions: ['Audio & lighting rig', 'Jazz trio dinner set', 'Late-night DJ'],
+      packages: [
+        {
+          id: 'ov-mus-full',
+          name: 'Full Evening Sound',
+          price: 1650,
+          summary: '5 hours live music & DJ',
+          deliverables: ['Trio performance', 'Sound system', 'Curated playlists'],
+        },
+      ],
+    },
+  ],
+  'courtyard-de-fleur': [
+    {
+      id: 'cf-media',
+      category: 'Media Production',
+      title: 'Villa Editorial Photography',
+      tagline: 'Natural-light coverage across the courtyard estate',
+      description: 'In-house photography team trained on the villa’s limestone light.',
+      startingPrice: 1900,
+      capacityMin: 20,
+      capacityMax: 220,
+      inclusions: ['8 hours coverage', 'Edited digital gallery', 'Print-ready archive'],
+      packages: [
+        {
+          id: 'cf-med-day',
+          name: 'Full-Day Stills',
+          price: 1900,
+          summary: '450+ curated editorial photographs',
+          deliverables: ['Lead photographer', 'Next-week preview', 'Online gallery'],
+        },
+      ],
+    },
+  ],
+  'atelier-serei-floral': [
+    {
+      id: 'as-lighting',
+      category: 'Decoration and Lighting',
+      title: 'Architectural Lighting & Drapery',
+      tagline: 'Silk drapery & warm ambient pin-spotting',
+      description: 'Soft fabric installations and candlelit staging to frame floral work.',
+      startingPrice: 1600,
+      capacityMin: 40,
+      capacityMax: 450,
+      inclusions: ['Drapery rigging', 'Warm uplighting', 'Teardown crew'],
+      packages: [
+        {
+          id: 'as-light-suite',
+          name: 'Ambient Lighting Suite',
+          price: 1600,
+          summary: 'Ceremony & reception lighting design',
+          deliverables: ['Lighting plot', 'Installation crew', 'On-site technician'],
+        },
+      ],
+    },
+  ],
+};
+
+export const INITIAL_VENDORS: Vendor[] = BASE_VENDORS.map((vendor) => ({
+  ...vendor,
+  services: [
+    {
+      id: `${vendor.id}-primary`,
+      category: vendor.category,
+      title: vendor.category,
+      tagline: vendor.tagline,
+      description: vendor.description,
+      startingPrice: vendor.startingPrice,
+      capacityMin: vendor.capacityMin,
+      capacityMax: vendor.capacityMax,
+      offerLabel: vendor.offerLabel,
+      inclusions: vendor.inclusions,
+      packages: vendor.packages,
+    },
+    ...(EXTRA_SERVICES_BY_VENDOR[vendor.id] ?? []),
+  ],
+}));
 
 export const CATEGORY_SHOWCASES: CategoryShowcase[] = [
   {

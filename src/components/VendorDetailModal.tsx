@@ -10,18 +10,34 @@ import {
   Check,
   Calendar,
 } from 'lucide-react';
-import type { Appointment, Vendor } from '../types/wedding';
-import { formatCurrency, validateBookingForm } from '../utils/marketplace';
+import type {
+  Appointment,
+  CompareByCategory,
+  Vendor,
+  VendorCategory,
+} from '../types/wedding';
+import {
+  formatCurrency,
+  getProviderCategories,
+  getProviderServiceForCategory,
+  getProviderServices,
+  isVendorInCategoryCompare,
+  validateBookingForm,
+} from '../utils/marketplace';
 import { EditorialImage } from './EditorialImage';
 
 interface VendorDetailModalProps {
   vendor: Vendor;
   initialTab?: 'overview' | 'book';
+  initialCategory?: VendorCategory;
+  readOnly?: boolean;
+  defaultName?: string;
+  defaultEmail?: string;
   isWishlisted: boolean;
-  isComparing: boolean;
+  compareByCategory: CompareByCategory;
   onClose: () => void;
   onToggleWishlist: (vendorId: string) => void;
-  onToggleCompare: (vendorId: string) => void;
+  onToggleCompare: (vendorId: string, category: VendorCategory) => void;
   onMessageVendor: (vendor: Vendor) => void;
   onCreateAppointment: (appointment: Appointment) => void;
 }
@@ -29,33 +45,62 @@ interface VendorDetailModalProps {
 export function VendorDetailModal({
   vendor,
   initialTab = 'overview',
+  initialCategory,
+  readOnly = false,
+  defaultName = '',
+  defaultEmail = '',
   isWishlisted,
-  isComparing,
+  compareByCategory,
   onClose,
   onToggleWishlist,
   onToggleCompare,
   onMessageVendor,
   onCreateAppointment,
 }: VendorDetailModalProps) {
-  const [activeTab, setActiveTab] = useState<'overview' | 'packages' | 'book'>(initialTab);
+  const services = getProviderServices(vendor);
+  const categories = getProviderCategories(vendor);
+  const initialService = initialCategory
+    ? getProviderServiceForCategory(vendor, initialCategory)
+    : services[0];
+
+  const [activeTab, setActiveTab] = useState<'overview' | 'services' | 'packages' | 'book'>(
+    readOnly && initialTab === 'book' ? 'overview' : initialTab
+  );
+  const [selectedServiceId, setSelectedServiceId] = useState(initialService.id);
   const [activeImage, setActiveImage] = useState(vendor.gallery[0] ?? vendor.image);
+
+  const selectedService =
+    services.find((s) => s.id === selectedServiceId) ?? services[0];
   const [selectedPackageId, setSelectedPackageId] = useState(
-    vendor.packages[0]?.id ?? ''
+    selectedService.packages[0]?.id ?? ''
   );
 
   // Booking form state
   const [date, setDate] = useState('2027-02-14');
   const [timeSlot, setTimeSlot] = useState(vendor.availableSlots[0] ?? '');
   const [guestCount, setGuestCount] = useState('140');
-  const [coupleName, setCoupleName] = useState('Sora & Liam');
-  const [email, setEmail] = useState('sora.liam@example.com');
+  const [coupleName, setCoupleName] = useState(defaultName);
+  const [email, setEmail] = useState(defaultEmail);
   const [phone, setPhone] = useState('+855 12 882 409');
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submittedBooking, setSubmittedBooking] = useState<Appointment | null>(null);
 
   const selectedPackage =
-    vendor.packages.find((p) => p.id === selectedPackageId) ?? vendor.packages[0];
+    selectedService.packages.find((p) => p.id === selectedPackageId) ??
+    selectedService.packages[0];
+
+  const isComparingCurrent = isVendorInCategoryCompare(
+    compareByCategory,
+    vendor.id,
+    selectedService.category
+  );
+
+  const handleSelectService = (serviceId: string) => {
+    setSelectedServiceId(serviceId);
+    const nextSvc = services.find((s) => s.id === serviceId);
+    setSelectedPackageId(nextSvc?.packages[0]?.id ?? '');
+  };
 
   const handleBookSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,9 +119,9 @@ export function VendorDetailModal({
       id: `apt-${Date.now()}`,
       vendorId: vendor.id,
       vendorName: vendor.name,
-      vendorCategory: vendor.category,
-      packageName: selectedPackage?.name ?? 'Consultation',
-      estimatedPrice: selectedPackage?.price ?? vendor.startingPrice,
+      vendorCategory: selectedService.category,
+      packageName: selectedPackage?.name ?? selectedService.title,
+      estimatedPrice: selectedPackage?.price ?? selectedService.startingPrice,
       date,
       timeSlot,
       guestCount: Number(guestCount),
@@ -101,11 +146,11 @@ export function VendorDetailModal({
       onClick={onClose}
     >
       <div
-        className="grid max-h-[92vh] w-full max-w-[1120px] grid-cols-1 overflow-y-auto bg-alabaster shadow-2xl lg:grid-cols-12"
+        className="grid max-h-[92vh] w-full max-w-[1140px] grid-cols-1 overflow-y-auto bg-alabaster shadow-2xl lg:grid-cols-12"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Left: Sticky Gallery */}
-        <div className="bg-pearl p-5 lg:sticky lg:top-0 lg:col-span-6 lg:self-start lg:p-8">
+        <div className="bg-pearl p-5 lg:sticky lg:top-0 lg:col-span-5 lg:self-start lg:p-8">
           <EditorialImage
             src={activeImage}
             alt={`${vendor.name} gallery view`}
@@ -121,14 +166,12 @@ export function VendorDetailModal({
                 onClick={() => setActiveImage(img)}
                 aria-label={`View gallery photo ${i + 1}`}
                 className={`h-16 w-20 shrink-0 cursor-pointer overflow-hidden border transition-colors ${
-                  activeImage === img ? 'border-obsidian' : 'border-transparent opacity-65 hover:opacity-100'
+                  activeImage === img
+                    ? 'border-obsidian'
+                    : 'border-transparent opacity-65 hover:opacity-100'
                 }`}
               >
-                <img
-                  src={img}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
+                <img src={img} alt="" className="h-full w-full object-cover" />
               </button>
             ))}
           </div>
@@ -141,9 +184,9 @@ export function VendorDetailModal({
               </p>
             </div>
             <div>
-              <p className="text-slate-muted">Capacity</p>
+              <p className="text-slate-muted">Services</p>
               <p className="mt-1 font-semibold text-obsidian tabular-nums">
-                {vendor.capacityMin}–{vendor.capacityMax}
+                {services.length}
               </p>
             </div>
             <div>
@@ -153,14 +196,17 @@ export function VendorDetailModal({
           </div>
         </div>
 
-        {/* Right: Details, Packages & Appointment Booking */}
-        <div className="flex flex-col p-6 lg:col-span-6 lg:p-8">
+        {/* Right: Provider Details, Services, Packages & Booking */}
+        <div className="flex flex-col p-6 lg:col-span-7 lg:p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-xs text-slate-muted">
-                {vendor.category}
-                <span aria-hidden="true" className="mx-1.5">·</span>
                 {vendor.area}, {vendor.city}
+                <span aria-hidden="true" className="mx-1.5">·</span>
+                <span>
+                  {services.length}{' '}
+                  {services.length === 1 ? 'service' : 'services'}
+                </span>
               </p>
               <h2
                 id="vendor-modal-heading"
@@ -168,65 +214,81 @@ export function VendorDetailModal({
               >
                 {vendor.name}
               </h2>
+              <p className="mt-1 text-xs text-champagne-deep">
+                {categories.join(' · ')}
+              </p>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close vendor profile"
+              aria-label="Close provider profile"
               className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stone-line text-obsidian transition-colors hover:border-obsidian"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Action Toolbar */}
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-b border-stone-line pb-5">
-            <button
-              type="button"
-              onClick={() => onToggleWishlist(vendor.id)}
-              className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
-                isWishlisted
-                  ? 'border-champagne-deep bg-champagne-soft text-champagne-deep'
-                  : 'border-stone-line text-obsidian hover:border-obsidian'
-              }`}
-            >
-              <Heart className={`h-3.5 w-3.5 ${isWishlisted ? 'fill-current' : ''}`} />
-              <span>{isWishlisted ? 'Saved' : 'Save'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onToggleCompare(vendor.id)}
-              className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
-                isComparing
-                  ? 'border-obsidian bg-obsidian text-alabaster'
-                  : 'border-stone-line text-obsidian hover:border-obsidian'
-              }`}
-            >
-              <Scale className="h-3.5 w-3.5" />
-              <span>{isComparing ? 'In Compare' : 'Compare'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onMessageVendor(vendor);
-              }}
-              className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-line px-3.5 py-2 text-xs font-medium text-obsidian transition-colors hover:border-obsidian"
-            >
-              <MessageSquare className="h-3.5 w-3.5" />
-              <span>Message</span>
-            </button>
-          </div>
+          {/* Customer Action Toolbar — hidden in merchant preview */}
+          {!readOnly && (
+            <div className="mt-5 flex flex-wrap items-center gap-2 border-b border-stone-line pb-5">
+              <button
+                type="button"
+                onClick={() => onToggleWishlist(vendor.id)}
+                className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
+                  isWishlisted
+                    ? 'border-champagne-deep bg-champagne-soft text-champagne-deep'
+                    : 'border-stone-line text-obsidian hover:border-obsidian'
+                }`}
+              >
+                <Heart className={`h-3.5 w-3.5 ${isWishlisted ? 'fill-current' : ''}`} />
+                <span>{isWishlisted ? 'Saved' : 'Save'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onToggleCompare(vendor.id, selectedService.category)}
+                className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
+                  isComparingCurrent
+                    ? 'border-obsidian bg-obsidian text-alabaster'
+                    : 'border-stone-line text-obsidian hover:border-obsidian'
+                }`}
+              >
+                <Scale className="h-3.5 w-3.5" />
+                <span>
+                  {isComparingCurrent
+                    ? `Comparing (${selectedService.category})`
+                    : `Compare ${selectedService.category}`}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onMessageVendor(vendor);
+                }}
+                className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-line px-3.5 py-2 text-xs font-medium text-obsidian transition-colors hover:border-obsidian"
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                <span>Message</span>
+              </button>
+            </div>
+          )}
 
           {/* Tabs */}
-          <div className="mt-5 flex items-center gap-6 border-b border-stone-line text-xs font-semibold">
+          <div className="mt-5 flex items-center gap-6 overflow-x-auto border-b border-stone-line text-xs font-semibold">
             {(
-              [
-                { id: 'overview', label: 'Overview' },
-                { id: 'packages', label: 'Packages' },
-                { id: 'book', label: 'Book' },
-              ] as const
+              readOnly
+                ? ([
+                    { id: 'overview', label: 'Overview' },
+                    { id: 'services', label: `Services (${services.length})` },
+                    { id: 'packages', label: 'Packages' },
+                  ] as const)
+                : ([
+                    { id: 'overview', label: 'Overview' },
+                    { id: 'services', label: `Services (${services.length})` },
+                    { id: 'packages', label: 'Packages' },
+                    { id: 'book', label: 'Book' },
+                  ] as const)
             ).map((tab) => (
               <button
                 key={tab.id}
@@ -247,34 +309,85 @@ export function VendorDetailModal({
             ))}
           </div>
 
+          {/* Service switcher shown across Packages & Book when provider has multiple services */}
+          {services.length > 1 && (activeTab === 'packages' || activeTab === 'book') && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {services.map((svc) => {
+                const active = svc.id === selectedService.id;
+                return (
+                  <button
+                    key={svc.id}
+                    type="button"
+                    onClick={() => handleSelectService(svc.id)}
+                    className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                      active
+                        ? 'bg-obsidian text-alabaster'
+                        : 'bg-silk text-slate-muted hover:text-obsidian'
+                    }`}
+                  >
+                    {svc.category}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {/* Tab Content */}
           <div className="mt-6 flex-1">
             {activeTab === 'overview' && (
               <div className="space-y-6">
                 <p className="text-sm leading-relaxed text-charcoal">{vendor.story}</p>
 
-                {vendor.hasSpecialOffer && vendor.offerLabel && (
+                {selectedService.offerLabel && (
                   <div className="border border-champagne/60 bg-champagne-soft/60 px-4 py-3 text-xs text-charcoal">
                     <span className="font-semibold text-champagne-deep">Offer: </span>
-                    {vendor.offerLabel}
+                    {selectedService.offerLabel}
                   </div>
                 )}
 
                 <div className="space-y-2.5 text-xs text-slate-muted">
                   <p className="flex items-center gap-2">
                     <MapPin className="h-3.5 w-3.5 shrink-0 text-obsidian" />
-                    <span>{vendor.address}, {vendor.area}, {vendor.city}</span>
+                    <span>
+                      {vendor.address}, {vendor.area}, {vendor.city}
+                    </span>
                   </p>
                   <p className="flex items-center gap-2">
                     <Users className="h-3.5 w-3.5 shrink-0 text-obsidian" />
                     <span className="tabular-nums">
-                      Accommodates {vendor.capacityMin} to {vendor.capacityMax} guests
+                      Accommodates {selectedService.capacityMin} to {selectedService.capacityMax} guests
                     </span>
                   </p>
                   <p className="flex items-center gap-2">
                     <Clock className="h-3.5 w-3.5 shrink-0 text-obsidian" />
-                    <span>{vendor.responseTime} · {vendor.ownerName}</span>
+                    <span>
+                      {vendor.responseTime} · {vendor.ownerName}
+                    </span>
                   </p>
+                </div>
+
+                <div>
+                  <p className="text-xs font-semibold tracking-[0.08em] text-obsidian">
+                    Services Offered ({services.length})
+                  </p>
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {services.map((svc) => (
+                      <button
+                        key={svc.id}
+                        type="button"
+                        onClick={() => {
+                          handleSelectService(svc.id);
+                          setActiveTab('packages');
+                        }}
+                        className="flex cursor-pointer items-center justify-between border border-stone-line bg-pearl px-3.5 py-2.5 text-left text-xs transition-colors hover:border-obsidian"
+                      >
+                        <span className="font-semibold text-obsidian">{svc.category}</span>
+                        <span className="text-slate-muted tabular-nums">
+                          From {formatCurrency(svc.startingPrice)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <div>
@@ -284,42 +397,96 @@ export function VendorDetailModal({
                   <p className="mt-1.5 text-xs text-slate-muted">{vendor.themes.join(' · ')}</p>
                 </div>
 
-                <div>
-                  <p className="text-xs font-semibold tracking-[0.08em] text-obsidian">
-                    Included with Booking
-                  </p>
-                  <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {vendor.inclusions.map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-xs text-charcoal">
-                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-champagne-deep" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
                 <div className="flex items-center justify-between border-t border-stone-line pt-5">
                   <div>
-                    <p className="text-xs text-slate-muted">Starting from</p>
+                    <p className="text-xs text-slate-muted">{selectedService.category} from</p>
                     <p className="text-xl font-bold text-obsidian tabular-nums">
-                      {formatCurrency(vendor.startingPrice)}
+                      {formatCurrency(selectedService.startingPrice)}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('book')}
-                    className="flex cursor-pointer items-center gap-2 rounded-full bg-obsidian px-6 py-3 text-xs font-semibold text-alabaster transition-colors hover:bg-champagne-deep"
-                  >
-                    <Calendar className="h-3.5 w-3.5" />
-                    <span>Book appointment</span>
-                  </button>
+                  {!readOnly && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('book')}
+                      className="flex cursor-pointer items-center gap-2 rounded-full bg-obsidian px-6 py-3 text-xs font-semibold text-alabaster transition-colors hover:bg-champagne-deep"
+                    >
+                      <Calendar className="h-3.5 w-3.5" />
+                      <span>Book appointment</span>
+                    </button>
+                  )}
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'services' && (
+              <div className="space-y-4">
+                {services.map((svc) => (
+                  <div
+                    key={svc.id}
+                    className="border border-stone-line bg-pearl p-5"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div>
+                        <p className="text-[11px] font-medium tracking-[0.08em] text-champagne-deep">
+                          {svc.category}
+                        </p>
+                        <h3 className="mt-0.5 font-serif text-2xl font-medium text-obsidian">
+                          {svc.title}
+                        </h3>
+                      </div>
+                      <p className="text-sm font-bold text-obsidian tabular-nums">
+                        From {formatCurrency(svc.startingPrice)}
+                      </p>
+                    </div>
+
+                    <p className="mt-2 text-xs text-charcoal">{svc.description}</p>
+                    <p className="mt-2 text-xs text-slate-muted tabular-nums">
+                      {svc.capacityMin}–{svc.capacityMax} guests
+                      {svc.offerLabel ? ` · Offer: ${svc.offerLabel}` : ''}
+                    </p>
+
+                    {svc.inclusions.length > 0 && (
+                      <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                        {svc.inclusions.map((inc) => (
+                          <li key={inc} className="flex items-start gap-2 text-xs text-charcoal">
+                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-champagne-deep" />
+                            <span>{inc}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {!readOnly && (
+                      <div className="mt-4 flex flex-wrap gap-2 border-t border-stone-line pt-4">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleSelectService(svc.id);
+                            setActiveTab('book');
+                          }}
+                          className="cursor-pointer rounded-full bg-obsidian px-4 py-1.5 text-xs font-semibold text-alabaster hover:bg-champagne-deep"
+                        >
+                          Book {svc.category}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onToggleCompare(vendor.id, svc.category)}
+                          className="cursor-pointer rounded-full border border-stone-line px-4 py-1.5 text-xs font-medium text-obsidian hover:border-obsidian"
+                        >
+                          {isVendorInCategoryCompare(compareByCategory, vendor.id, svc.category)
+                            ? 'In compare'
+                            : 'Compare'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
             )}
 
             {activeTab === 'packages' && (
               <div className="space-y-4">
-                {vendor.packages.map((pkg) => {
+                {selectedService.packages.map((pkg) => {
                   const chosen = selectedPackage?.id === pkg.id;
                   return (
                     <button
@@ -333,7 +500,9 @@ export function VendorDetailModal({
                       }`}
                     >
                       <div className="flex items-baseline justify-between gap-4">
-                        <p className="font-serif text-2xl font-medium text-obsidian">{pkg.name}</p>
+                        <p className="font-serif text-2xl font-medium text-obsidian">
+                          {pkg.name}
+                        </p>
                         <p className="text-base font-bold text-obsidian tabular-nums">
                           {formatCurrency(pkg.price)}
                         </p>
@@ -350,13 +519,20 @@ export function VendorDetailModal({
                     </button>
                   );
                 })}
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('book')}
-                  className="mt-2 w-full cursor-pointer rounded-full bg-obsidian px-6 py-3 text-xs font-semibold text-alabaster transition-colors hover:bg-champagne-deep"
-                >
-                  Continue with {selectedPackage?.name ?? 'selected'} package
-                </button>
+                {selectedService.packages.length === 0 && (
+                  <p className="py-8 text-center text-sm text-slate-muted">
+                    No packages listed for {selectedService.category}.
+                  </p>
+                )}
+                {!readOnly && selectedService.packages.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('book')}
+                    className="mt-2 w-full cursor-pointer rounded-full bg-obsidian px-6 py-3 text-xs font-semibold text-alabaster transition-colors hover:bg-champagne-deep"
+                  >
+                    Continue with {selectedPackage?.name ?? 'selected'} package
+                  </button>
+                )}
               </div>
             )}
 
@@ -369,10 +545,11 @@ export function VendorDetailModal({
                       Appointment Requested
                     </h3>
                     <p className="mt-2 text-sm text-slate-muted">
-                      {submittedBooking.vendorName} · {submittedBooking.date} at {submittedBooking.timeSlot}
+                      {submittedBooking.vendorName} ({submittedBooking.vendorCategory}) ·{' '}
+                      {submittedBooking.date} at {submittedBooking.timeSlot}
                     </p>
                     <p className="mt-3 text-xs text-slate-muted tabular-nums">
-                      Estimated package: {formatCurrency(submittedBooking.estimatedPrice)} ·{' '}
+                      Estimated: {formatCurrency(submittedBooking.estimatedPrice)} ·{' '}
                       {submittedBooking.guestCount} guests
                     </p>
                     <button
@@ -385,10 +562,13 @@ export function VendorDetailModal({
                   </div>
                 ) : (
                   <form onSubmit={handleBookSubmit} className="space-y-4" noValidate>
-                    {vendor.packages.length > 0 && (
+                    {selectedService.packages.length > 0 && (
                       <div>
-                        <label htmlFor="booking-package" className="block text-xs font-semibold text-obsidian">
-                          Package Selection
+                        <label
+                          htmlFor="booking-package"
+                          className="block text-xs font-semibold text-obsidian"
+                        >
+                          Package ({selectedService.category})
                         </label>
                         <select
                           id="booking-package"
@@ -396,7 +576,7 @@ export function VendorDetailModal({
                           onChange={(e) => setSelectedPackageId(e.target.value)}
                           className="mt-1.5 w-full rounded-sm border border-stone-line bg-pearl px-3 py-2.5 text-sm text-obsidian focus:border-obsidian focus:outline-none"
                         >
-                          {vendor.packages.map((pkg) => (
+                          {selectedService.packages.map((pkg) => (
                             <option key={pkg.id} value={pkg.id}>
                               {pkg.name} — {formatCurrency(pkg.price)}
                             </option>
@@ -407,7 +587,10 @@ export function VendorDetailModal({
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="booking-date" className="block text-xs font-semibold text-obsidian">
+                        <label
+                          htmlFor="booking-date"
+                          className="block text-xs font-semibold text-obsidian"
+                        >
                           Preferred Date
                         </label>
                         <input
@@ -417,13 +600,14 @@ export function VendorDetailModal({
                           onChange={(e) => setDate(e.target.value)}
                           className="mt-1.5 w-full rounded-sm border border-stone-line bg-pearl px-3 py-2.5 text-sm text-obsidian focus:border-obsidian focus:outline-none"
                         />
-                        {errors.date && (
-                          <p className="mt-1 text-xs text-red-700">{errors.date}</p>
-                        )}
+                        {errors.date && <p className="mt-1 text-xs text-red-700">{errors.date}</p>}
                       </div>
 
                       <div>
-                        <label htmlFor="booking-guests" className="block text-xs font-semibold text-obsidian">
+                        <label
+                          htmlFor="booking-guests"
+                          className="block text-xs font-semibold text-obsidian"
+                        >
                           Estimated Guests
                         </label>
                         <input
@@ -465,8 +649,11 @@ export function VendorDetailModal({
                     </div>
 
                     <div>
-                      <label htmlFor="booking-couple" className="block text-xs font-semibold text-obsidian">
-                        Couple / Contact Name
+                      <label
+                        htmlFor="booking-couple"
+                        className="block text-xs font-semibold text-obsidian"
+                      >
+                        Name
                       </label>
                       <input
                         id="booking-couple"
@@ -482,8 +669,11 @@ export function VendorDetailModal({
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="booking-email" className="block text-xs font-semibold text-obsidian">
-                          Email Address
+                        <label
+                          htmlFor="booking-email"
+                          className="block text-xs font-semibold text-obsidian"
+                        >
+                          Email
                         </label>
                         <input
                           id="booking-email"
@@ -498,8 +688,11 @@ export function VendorDetailModal({
                       </div>
 
                       <div>
-                        <label htmlFor="booking-phone" className="block text-xs font-semibold text-obsidian">
-                          Phone Number
+                        <label
+                          htmlFor="booking-phone"
+                          className="block text-xs font-semibold text-obsidian"
+                        >
+                          Phone
                         </label>
                         <input
                           id="booking-phone"
@@ -515,7 +708,10 @@ export function VendorDetailModal({
                     </div>
 
                     <div>
-                      <label htmlFor="booking-notes" className="block text-xs font-semibold text-obsidian">
+                      <label
+                        htmlFor="booking-notes"
+                        className="block text-xs font-semibold text-obsidian"
+                      >
                         Notes (Optional)
                       </label>
                       <textarea

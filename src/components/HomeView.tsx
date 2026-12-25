@@ -11,25 +11,39 @@ import {
   Users,
 } from 'lucide-react';
 import { ASSETS } from '../data/seed';
-import type { Vendor, VendorCategory, ViewRoute } from '../types/wedding';
-import { filterAndSortVendors, formatCurrency } from '../utils/marketplace';
+import type {
+  CompareByCategory,
+  Vendor,
+  VendorCategory,
+  ViewRoute,
+} from '../types/wedding';
+import {
+  filterAndSortVendors,
+  formatCurrency,
+  getProviderCategories,
+  getProviderLowestPrice,
+  getProviderServiceForCategory,
+  isVendorInAnyCompare,
+} from '../utils/marketplace';
 import { EditorialImage } from './EditorialImage';
 
 interface HomeViewProps {
+  isCustomer: boolean;
   vendors: Vendor[];
   wishlistIds: string[];
-  compareIds: string[];
+  compareByCategory: CompareByCategory;
   onNavigate: (route: ViewRoute) => void;
   onSearchMarketplace: (query: string, category: 'all' | VendorCategory) => void;
-  onSelectVendor: (vendor: Vendor, initialTab?: 'overview' | 'book') => void;
+  onSelectVendor: (vendor: Vendor, initialTab?: 'overview' | 'book', category?: VendorCategory) => void;
   onToggleWishlist: (vendorId: string) => void;
-  onToggleCompare: (vendorId: string) => void;
+  onCompareClick: (vendor: Vendor, activeCategory?: VendorCategory) => void;
   onMessageVendor: (vendor: Vendor) => void;
-  onOpenMerchant: () => void;
+  onJoinCustomer: () => void;
+  onJoinMerchant: () => void;
 }
 
 const FEED_TABS: { label: string; value: 'all' | VendorCategory }[] = [
-  { label: 'All Listings', value: 'all' },
+  { label: 'All Providers', value: 'all' },
   { label: 'Venues', value: 'Venues' },
   { label: 'Catering', value: 'Catering Services' },
   { label: 'Embellishment', value: 'Embellishment' },
@@ -38,16 +52,18 @@ const FEED_TABS: { label: string; value: 'all' | VendorCategory }[] = [
 ];
 
 export function HomeView({
+  isCustomer,
   vendors,
   wishlistIds,
-  compareIds,
+  compareByCategory,
   onNavigate,
   onSearchMarketplace,
   onSelectVendor,
   onToggleWishlist,
-  onToggleCompare,
+  onCompareClick,
   onMessageVendor,
-  onOpenMerchant,
+  onJoinCustomer,
+  onJoinMerchant,
 }: HomeViewProps) {
   const [heroQuery, setHeroQuery] = useState('');
   const [heroCategory, setHeroCategory] = useState<'all' | VendorCategory>('all');
@@ -78,7 +94,7 @@ export function HomeView({
 
   return (
     <div className="animate-gallery-in">
-      {/* HERO: Full-bleed Alabaster Platform Search Stage */}
+      {/* HERO */}
       <section className="relative flex min-h-[calc(100vh-4rem)] max-h-[820px] flex-col justify-between overflow-hidden bg-[#f2f2ef]">
         <div className="pointer-events-none absolute inset-0">
           <EditorialImage
@@ -98,17 +114,15 @@ export function HomeView({
           />
         </div>
 
-        {/* Title Lockup */}
         <div className="relative z-10 mx-auto w-full max-w-[1320px] px-6 pt-10 text-center lg:px-10 lg:pt-12">
           <h1 className="select-none whitespace-nowrap font-sans text-[clamp(1.95rem,7.6vw,6.8rem)] leading-[0.9] font-extrabold tracking-[0.06em] text-obsidian">
             WEDDINGSPHERE
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-xs font-medium tracking-[0.1em] text-champagne-deep sm:text-[13px]">
-            Wedding Marketplace
+            All-In-One Wedding Providers
           </p>
         </div>
 
-        {/* Bottom Platform Search & Dual-Sided Entry Controls */}
         <div className="relative z-10 mx-auto w-full max-w-[1320px] px-6 pb-8 lg:px-10 lg:pb-10">
           <form
             onSubmit={handleHeroSearch}
@@ -117,21 +131,21 @@ export function HomeView({
             <div className="flex flex-1 items-center px-2">
               <Search className="h-4 w-4 shrink-0 text-slate-muted" aria-hidden="true" />
               <label htmlFor="hero-marketplace-search" className="sr-only">
-                Search wedding marketplace listings
+                Search wedding providers
               </label>
               <input
                 id="hero-marketplace-search"
                 type="text"
                 value={heroQuery}
                 onChange={(e) => setHeroQuery(e.target.value)}
-                placeholder="Search venues, vendors, areas..."
+                placeholder="Search providers, services, areas..."
                 className="w-full bg-transparent px-3 py-2 text-sm text-obsidian placeholder:text-slate-muted focus:outline-none"
               />
             </div>
 
             <div className="flex items-center gap-2 border-t border-stone-line pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
               <label htmlFor="hero-category-select" className="sr-only">
-                Category
+                Service category
               </label>
               <select
                 id="hero-category-select"
@@ -139,7 +153,7 @@ export function HomeView({
                 onChange={(e) => setHeroCategory(e.target.value as 'all' | VendorCategory)}
                 className="cursor-pointer bg-transparent px-2 py-2 text-xs font-medium text-obsidian focus:outline-none"
               >
-                <option value="all">All categories</option>
+                <option value="all">All services</option>
                 <option value="Venues">Venues</option>
                 <option value="Catering Services">Catering</option>
                 <option value="Embellishment">Embellishment</option>
@@ -159,7 +173,7 @@ export function HomeView({
 
           <div className="mt-5 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-4 text-xs text-obsidian/85 tabular-nums">
-              <span>{vendors.length} listings</span>
+              <span>{vendors.length} providers</span>
               <span aria-hidden="true">·</span>
               <span>{uniqueAreasCount} areas</span>
             </div>
@@ -167,21 +181,25 @@ export function HomeView({
             <button
               type="button"
               onClick={scrollToMarketplace}
-              aria-label="Scroll to live marketplace feed"
+              aria-label="Scroll to trending providers"
               className="hidden h-8 w-12 cursor-pointer items-center justify-center rounded-full border border-obsidian/25 bg-pearl/85 text-obsidian transition-colors hover:border-obsidian md:flex"
             >
               <ArrowDown className="h-3.5 w-3.5" />
             </button>
 
             <div className="flex items-center gap-4 text-xs font-semibold">
-              <button
-                type="button"
-                onClick={onOpenMerchant}
-                className="cursor-pointer whitespace-nowrap text-obsidian underline decoration-champagne-deep underline-offset-4 transition-colors hover:text-champagne-deep"
-              >
-                List your business
-              </button>
-              <span aria-hidden="true" className="text-stone-line">|</span>
+              {!isCustomer && (
+                <>
+                  <button
+                    type="button"
+                    onClick={onJoinMerchant}
+                    className="cursor-pointer whitespace-nowrap text-obsidian underline decoration-champagne-deep underline-offset-4 transition-colors hover:text-champagne-deep"
+                  >
+                    Join as Merchant
+                  </button>
+                  <span aria-hidden="true" className="text-stone-line">|</span>
+                </>
+              )}
               <button
                 type="button"
                 onClick={() => onNavigate('compare')}
@@ -194,80 +212,75 @@ export function HomeView({
         </div>
       </section>
 
-      {/* TWO-SIDED PLATFORM SPLIT (replaces boutique agency About Us) */}
-      <section className="mx-auto max-w-[1160px] px-6 py-24 lg:px-10">
-        <div className="text-center">
-          <h2 className="font-sans text-2xl font-bold tracking-[0.04em] text-obsidian sm:text-3xl">
-            For Couples &amp; Merchants
-          </h2>
-        </div>
-
-        <div className="mt-14 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-0">
-          <div className="flex flex-col justify-between md:border-r md:border-obsidian/30 md:pr-12 md:text-right">
-            <div>
-              <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-champagne-deep">
-                <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Couples</span>
-              </div>
-              <h3 className="mt-3 font-serif text-3xl font-medium text-obsidian">
-                Discover and book direct
-              </h3>
-              <p className="mt-3 text-sm leading-[1.8] text-slate-muted">
-                Browse vendors, compare pricing, message directly, and book appointments.
-              </p>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-3 md:justify-end">
-              <button
-                type="button"
-                onClick={() => onNavigate('vendors')}
-                className="cursor-pointer rounded-full bg-obsidian px-5 py-2.5 text-xs font-semibold text-alabaster transition-colors hover:bg-champagne-deep"
-              >
-                Explore marketplace
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('venues')}
-                className="cursor-pointer rounded-full border border-stone-line px-5 py-2.5 text-xs font-medium text-obsidian transition-colors hover:border-obsidian"
-              >
-                Browse venues
-              </button>
-            </div>
+      {/* GUEST ROLE CHOICE */}
+      {!isCustomer && (
+        <section className="mx-auto max-w-[1160px] px-6 py-24 lg:px-10">
+          <div className="text-center">
+            <h2 className="font-sans text-2xl font-bold tracking-[0.04em] text-obsidian sm:text-3xl">
+              Choose how you use WeddingSphere
+            </h2>
           </div>
 
-          <div className="flex flex-col justify-between md:pl-12">
-            <div>
-              <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-champagne-deep">
-                <Store className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Merchants</span>
+          <div className="mt-14 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-0">
+            <div className="flex flex-col justify-between md:border-r md:border-obsidian/30 md:pr-12 md:text-right">
+              <div>
+                <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-champagne-deep">
+                  <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Customers</span>
+                </div>
+                <h3 className="mt-3 font-serif text-3xl font-medium text-obsidian">
+                  Book all services in one place
+                </h3>
+                <p className="mt-3 text-sm leading-[1.8] text-slate-muted">
+                  Choose an all-in-one provider, or mix specialists by service.
+                </p>
               </div>
-              <h3 className="mt-3 font-serif text-3xl font-medium text-obsidian">
-                Sell directly to couples
-              </h3>
-              <p className="mt-3 text-sm leading-[1.8] text-slate-muted">
-                Publish your storefront, share packages, and manage booking requests.
-              </p>
+              <div className="mt-6 flex flex-wrap gap-3 md:justify-end">
+                <button
+                  type="button"
+                  onClick={onJoinCustomer}
+                  className="cursor-pointer rounded-full bg-obsidian px-5 py-2.5 text-xs font-semibold text-alabaster transition-colors hover:bg-champagne-deep"
+                >
+                  Join as Customer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('vendors')}
+                  className="cursor-pointer rounded-full border border-stone-line px-5 py-2.5 text-xs font-medium text-obsidian transition-colors hover:border-obsidian"
+                >
+                  Browse providers
+                </button>
+              </div>
             </div>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={onOpenMerchant}
-                className="cursor-pointer rounded-full bg-obsidian px-5 py-2.5 text-xs font-semibold text-alabaster transition-colors hover:bg-champagne-deep"
-              >
-                Open seller hub
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('portfolios')}
-                className="cursor-pointer rounded-full border border-stone-line px-5 py-2.5 text-xs font-medium text-obsidian transition-colors hover:border-obsidian"
-              >
-                View storefronts
-              </button>
+
+            <div className="flex flex-col justify-between md:pl-12">
+              <div>
+                <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-champagne-deep">
+                  <Store className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Merchants</span>
+                </div>
+                <h3 className="mt-3 font-serif text-3xl font-medium text-obsidian">
+                  Offer every service from one profile
+                </h3>
+                <p className="mt-3 text-sm leading-[1.8] text-slate-muted">
+                  List multiple services, packages, and availability under one brand.
+                </p>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={onJoinMerchant}
+                  className="cursor-pointer rounded-full bg-obsidian px-5 py-2.5 text-xs font-semibold text-alabaster transition-colors hover:bg-champagne-deep"
+                >
+                  Join as Merchant
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* LIVE MARKETPLACE FEED */}
+      {/* TRENDING PROVIDERS FEED */}
       <section
         id="live-marketplace-feed"
         className="border-t border-stone-line bg-pearl/70 py-24"
@@ -275,7 +288,7 @@ export function HomeView({
         <div className="mx-auto max-w-[1320px] px-6 lg:px-10">
           <div className="flex flex-col items-start justify-between gap-4 border-b border-stone-line pb-6 lg:flex-row lg:items-end">
             <h2 className="font-serif text-3xl font-medium text-obsidian sm:text-4xl">
-              Trending
+              Featured Providers
             </h2>
 
             <button
@@ -311,12 +324,18 @@ export function HomeView({
           <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
             {liveFeed.map((vendor) => {
               const saved = wishlistIds.includes(vendor.id);
-              const comparing = compareIds.includes(vendor.id);
+              const comparing = isVendorInAnyCompare(compareByCategory, vendor.id);
+              const categories = getProviderCategories(vendor);
+              const activeCat = feedTab === 'all' ? undefined : feedTab;
+              const price = activeCat
+                ? getProviderServiceForCategory(vendor, activeCat).startingPrice
+                : getProviderLowestPrice(vendor);
+
               return (
                 <article key={vendor.id} className="group flex flex-col">
                   <button
                     type="button"
-                    onClick={() => onSelectVendor(vendor)}
+                    onClick={() => onSelectVendor(vendor, 'overview', activeCat)}
                     className="cursor-pointer text-left"
                   >
                     <EditorialImage
@@ -330,31 +349,35 @@ export function HomeView({
 
                   <div className="mt-4 flex-1">
                     <p className="text-[12px] text-slate-muted">
-                      {vendor.category}
-                      <span aria-hidden="true" className="mx-1.5">·</span>
                       {vendor.area}
-                      {vendor.hasSpecialOffer ? (
+                      <span aria-hidden="true" className="mx-1.5">·</span>
+                      <span className="tabular-nums">
+                        {categories.length}{' '}
+                        {categories.length === 1 ? 'service' : 'services'}
+                      </span>
+                      {vendor.hasSpecialOffer && (
                         <>
                           <span aria-hidden="true" className="mx-1.5">·</span>
                           <span className="font-medium text-champagne-deep">Offer</span>
                         </>
-                      ) : null}
+                      )}
                     </p>
                     <button
                       type="button"
-                      onClick={() => onSelectVendor(vendor)}
+                      onClick={() => onSelectVendor(vendor, 'overview', activeCat)}
                       className="mt-1 cursor-pointer text-left font-serif text-2xl font-medium text-obsidian transition-colors hover:text-champagne-deep"
                     >
                       {vendor.name}
                     </button>
-                    <p className="mt-1 text-xs text-slate-muted tabular-nums">
-                      {vendor.rating.toFixed(1)} rating
+                    <p className="mt-1 text-xs text-slate-muted">
+                      {categories.slice(0, 3).join(' · ')}
+                      {categories.length > 3 ? ` · +${categories.length - 3}` : ''}
                     </p>
                   </div>
 
                   <div className="mt-4 flex items-center justify-between border-t border-stone-line pt-4">
                     <span className="text-sm font-semibold text-obsidian tabular-nums">
-                      From {formatCurrency(vendor.startingPrice)}
+                      From {formatCurrency(price)}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <button
@@ -371,8 +394,8 @@ export function HomeView({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onToggleCompare(vendor.id)}
-                        aria-label={comparing ? `Remove ${vendor.name} from comparison` : `Add ${vendor.name} to comparison`}
+                        onClick={() => onCompareClick(vendor, activeCat)}
+                        aria-label={comparing ? `Manage comparison for ${vendor.name}` : `Compare ${vendor.name}`}
                         className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors ${
                           comparing
                             ? 'border-obsidian bg-obsidian text-alabaster'
@@ -391,8 +414,8 @@ export function HomeView({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onSelectVendor(vendor, 'book')}
-                        aria-label={`Book appointment with ${vendor.name}`}
+                        onClick={() => onSelectVendor(vendor, 'book', activeCat)}
+                        aria-label={`Book ${vendor.name}`}
                         className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-obsidian px-3.5 text-xs font-medium text-alabaster transition-colors hover:bg-champagne-deep"
                       >
                         <Calendar className="h-3.5 w-3.5" />

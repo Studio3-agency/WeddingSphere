@@ -1,25 +1,30 @@
 import { useMemo, useState } from 'react';
 import { ChevronRight, Heart, Scale, MapPin, Calendar } from 'lucide-react';
 import { ASSETS, DESTINATION_AREAS, VENUE_THEMES } from '../data/seed';
-import type { Vendor, VenueTheme } from '../types/wedding';
-import { filterAndSortVendors, formatCurrency } from '../utils/marketplace';
+import type { CompareByCategory, Vendor, VendorCategory, VenueTheme } from '../types/wedding';
+import {
+  filterAndSortVendors,
+  formatCurrency,
+  getProviderCategories,
+  isVendorInAnyCompare,
+} from '../utils/marketplace';
 import { EditorialImage } from './EditorialImage';
 
 interface VenuesViewProps {
   vendors: Vendor[];
   wishlistIds: string[];
-  compareIds: string[];
+  compareByCategory: CompareByCategory;
   onToggleWishlist: (vendorId: string) => void;
-  onToggleCompare: (vendorId: string) => void;
-  onSelectVendor: (vendor: Vendor, initialTab?: 'overview' | 'book') => void;
+  onCompareClick: (vendor: Vendor, activeCategory?: VendorCategory) => void;
+  onSelectVendor: (vendor: Vendor, initialTab?: 'overview' | 'book', category?: VendorCategory) => void;
 }
 
 export function VenuesView({
   vendors,
   wishlistIds,
-  compareIds,
+  compareByCategory,
   onToggleWishlist,
-  onToggleCompare,
+  onCompareClick,
   onSelectVendor,
 }: VenuesViewProps) {
   const [browseTab, setBrowseTab] = useState<'theme' | 'location'>('theme');
@@ -29,6 +34,7 @@ export function VenuesView({
   const venueMatches = useMemo(
     () =>
       filterAndSortVendors(vendors, {
+        category: 'Venues',
         theme: selectedTheme,
         area: selectedArea,
         sortBy: 'rating',
@@ -229,12 +235,13 @@ export function VenuesView({
           <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
             {venueMatches.map((vendor) => {
               const saved = wishlistIds.includes(vendor.id);
-              const comparing = compareIds.includes(vendor.id);
+              const comparing = isVendorInAnyCompare(compareByCategory, vendor.id);
+              const svcCount = getProviderCategories(vendor).length;
               return (
                 <article key={vendor.id} className="group flex flex-col">
                   <button
                     type="button"
-                    onClick={() => onSelectVendor(vendor)}
+                    onClick={() => onSelectVendor(vendor, 'overview', 'Venues')}
                     className="cursor-pointer text-left"
                   >
                     <EditorialImage
@@ -248,13 +255,13 @@ export function VenuesView({
 
                   <div className="mt-4 flex-1">
                     <p className="text-[12px] text-slate-muted">
-                      {vendor.category}
+                      {svcCount > 1 ? `${svcCount} services` : 'Venue'}
                       <span aria-hidden="true" className="mx-1.5">·</span>
                       <span className="tabular-nums">{vendor.rating.toFixed(1)} rating</span>
                     </p>
                     <button
                       type="button"
-                      onClick={() => onSelectVendor(vendor)}
+                      onClick={() => onSelectVendor(vendor, 'overview', 'Venues')}
                       className="mt-1 cursor-pointer text-left font-serif text-2xl font-medium text-obsidian transition-colors hover:text-champagne-deep"
                     >
                       {vendor.name}
@@ -286,8 +293,8 @@ export function VenuesView({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onToggleCompare(vendor.id)}
-                        aria-label={comparing ? `Remove ${vendor.name} from comparison` : `Add ${vendor.name} to comparison`}
+                        onClick={() => onCompareClick(vendor, 'Venues')}
+                        aria-label={comparing ? `Manage comparison for ${vendor.name}` : `Compare ${vendor.name}`}
                         className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors ${
                           comparing
                             ? 'border-obsidian bg-obsidian text-alabaster'
@@ -298,7 +305,7 @@ export function VenuesView({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onSelectVendor(vendor, 'book')}
+                        onClick={() => onSelectVendor(vendor, 'book', 'Venues')}
                         aria-label={`Book appointment with ${vendor.name}`}
                         className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-obsidian px-3.5 text-xs font-medium text-obsidian transition-colors hover:bg-obsidian hover:text-alabaster"
                       >

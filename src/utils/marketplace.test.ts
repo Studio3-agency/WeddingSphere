@@ -6,6 +6,9 @@ import {
   formatCurrency,
   formatEditorialIndex,
   getCompareHighlights,
+  getProviderCategories,
+  getTotalCompareCount,
+  toggleCompareByCategory,
   toggleCompareId,
   toggleWishlistId,
   updateAppointmentStatus,
@@ -197,4 +200,68 @@ test('validateNewListing and updateAppointmentStatus work deterministically', ()
     },
   ];
   assert.equal(updateAppointmentStatus(apts, 'a1', 'confirmed')[0].status, 'confirmed');
+});
+
+test('toggleCompareByCategory caps each category independently at 3', () => {
+  let map = {};
+  for (const id of ['a', 'b', 'c']) {
+    const r = toggleCompareByCategory(map, id, 'Catering Services');
+    assert.equal(r.limitReached, false);
+    map = r.next;
+  }
+
+  const overflow = toggleCompareByCategory(map, 'd', 'Catering Services');
+  assert.equal(overflow.limitReached, true);
+  assert.equal(getTotalCompareCount(overflow.next), 3);
+
+  const otherCat = toggleCompareByCategory(overflow.next, 'v1', 'Venues');
+  assert.equal(otherCat.limitReached, false);
+  assert.equal(getTotalCompareCount(otherCat.next), 4);
+
+  const removed = toggleCompareByCategory(otherCat.next, 'b', 'Catering Services');
+  assert.equal(removed.limitReached, false);
+  assert.equal(getTotalCompareCount(removed.next), 3);
+});
+
+test('filterAndSortVendors matches multi-service providers once per query', () => {
+  const multi: Vendor = {
+    ...sampleVendors[0],
+    id: 'all-in-one',
+    name: 'All-In-One House',
+    services: [
+      {
+        id: 's1',
+        category: 'Venues',
+        title: 'Main Conservatory',
+        tagline: 'Glass venue',
+        description: 'Daylight venue',
+        startingPrice: 5000,
+        capacityMin: 50,
+        capacityMax: 300,
+        inclusions: ['Suite'],
+        packages: [],
+      },
+      {
+        id: 's2',
+        category: 'Catering Services',
+        title: 'Banquet Dining',
+        tagline: 'French dining',
+        description: 'Plated dinner',
+        startingPrice: 2200,
+        capacityMin: 40,
+        capacityMax: 300,
+        inclusions: ['Tasting'],
+        packages: [],
+      },
+    ],
+  };
+
+  assert.deepEqual(getProviderCategories(multi), ['Venues', 'Catering Services']);
+  const cateringMatches = filterAndSortVendors([multi, sampleVendors[1]], {
+    category: 'Catering Services',
+  });
+  assert.deepEqual(cateringMatches.map((v) => v.id), ['all-in-one']);
+
+  const allMatches = filterAndSortVendors([multi], { category: 'all' });
+  assert.equal(allMatches.length, 1);
 });

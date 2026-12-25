@@ -9,8 +9,15 @@ import {
   X,
 } from 'lucide-react';
 import { CATEGORY_SHOWCASES, SUB_CATEGORY_STRIP, ASSETS } from '../data/seed';
-import type { Vendor, VendorCategory } from '../types/wedding';
-import { filterAndSortVendors, formatCurrency } from '../utils/marketplace';
+import type { CompareByCategory, Vendor, VendorCategory } from '../types/wedding';
+import {
+  filterAndSortVendors,
+  formatCurrency,
+  getProviderCategories,
+  getProviderLowestPrice,
+  getProviderServiceForCategory,
+  isVendorInAnyCompare,
+} from '../utils/marketplace';
 import { EditorialImage } from './EditorialImage';
 
 interface VendorsViewProps {
@@ -18,12 +25,13 @@ interface VendorsViewProps {
   initialQuery?: string;
   initialCategory?: 'all' | 'trending' | 'special' | VendorCategory;
   wishlistIds: string[];
-  compareIds: string[];
+  compareByCategory: CompareByCategory;
   onToggleWishlist: (vendorId: string) => void;
-  onToggleCompare: (vendorId: string) => void;
-  onSelectVendor: (vendor: Vendor, initialTab?: 'overview' | 'book') => void;
+  onCompareClick: (vendor: Vendor, activeCategory?: VendorCategory) => void;
+  onSelectVendor: (vendor: Vendor, initialTab?: 'overview' | 'book', category?: VendorCategory) => void;
   onMessageVendor: (vendor: Vendor) => void;
-  onOpenSellerHub: () => void;
+  showMerchantCta?: boolean;
+  onJoinMerchant: () => void;
 }
 
 export function VendorsView({
@@ -31,12 +39,13 @@ export function VendorsView({
   initialQuery = '',
   initialCategory = 'all',
   wishlistIds,
-  compareIds,
+  compareByCategory,
   onToggleWishlist,
-  onToggleCompare,
+  onCompareClick,
   onSelectVendor,
   onMessageVendor,
-  onOpenSellerHub,
+  showMerchantCta = false,
+  onJoinMerchant,
 }: VendorsViewProps) {
   const [query, setQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<
@@ -63,14 +72,21 @@ export function VendorsView({
     document.getElementById('vendor-directory-grid')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const concreteCategory =
+    selectedCategory !== 'all' &&
+    selectedCategory !== 'trending' &&
+    selectedCategory !== 'special'
+      ? selectedCategory
+      : undefined;
+
   return (
     <div className="animate-gallery-in">
-      {/* Dark Searchable Header Banner (Planitall Screen 2) */}
+      {/* Header Banner */}
       <section className="relative overflow-hidden bg-obsidian py-20 text-pearl sm:py-24">
         <div className="pointer-events-none absolute inset-0">
           <EditorialImage
             src={ASSETS.entertainment}
-            alt="Wedding vendors and celebration ambience"
+            alt="Wedding providers and celebration ambience"
             containerClassName="h-full w-full bg-obsidian"
             className="opacity-35"
           />
@@ -80,9 +96,9 @@ export function VendorsView({
           className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/55 to-black/75"
         />
         <div className="relative z-10 mx-auto max-w-2xl px-6 text-center">
-          <h1 className="font-serif text-4xl font-medium sm:text-5xl">Marketplace</h1>
+          <h1 className="font-serif text-4xl font-medium sm:text-5xl">Providers</h1>
           <p className="mt-2 text-sm text-pearl/80">
-            Browse services, compare pricing, and book directly.
+            Find all-in-one wedding houses or filter by the exact service you need.
           </p>
 
           <form
@@ -93,7 +109,7 @@ export function VendorsView({
             className="mt-8 flex items-center rounded-sm bg-pearl px-4 py-2 text-obsidian shadow-sm"
           >
             <label htmlFor="vendor-search" className="sr-only">
-              Search wedding vendors
+              Search wedding providers
             </label>
             <Search className="h-4 w-4 shrink-0 text-slate-muted" aria-hidden="true" />
             <input
@@ -101,7 +117,7 @@ export function VendorsView({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search vendors, services, areas..."
+              placeholder="Search providers, services, areas..."
               className="w-full bg-transparent px-3 py-2 text-sm text-obsidian placeholder:text-slate-muted focus:outline-none"
             />
             {query && (
@@ -117,20 +133,24 @@ export function VendorsView({
           </form>
 
           <div className="mt-5 flex items-center justify-center gap-4 text-xs text-pearl/85">
-            <span className="tabular-nums">{vendors.length} active listings</span>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={onOpenSellerHub}
-              className="cursor-pointer font-semibold text-champagne underline underline-offset-4 transition-colors hover:text-pearl"
-            >
-              List a service
-            </button>
+            <span className="tabular-nums">{vendors.length} providers</span>
+            {showMerchantCta && (
+              <>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={onJoinMerchant}
+                  className="cursor-pointer font-semibold text-champagne underline underline-offset-4 transition-colors hover:text-pearl"
+                >
+                  Become a provider
+                </button>
+              </>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Horizontal Editorial Category Rows (Planitall Screen 2) */}
+      {/* Horizontal Editorial Category Rows */}
       <section className="mx-auto max-w-[1160px] px-6 py-16 lg:px-10">
         <div className="space-y-4">
           {CATEGORY_SHOWCASES.map((cat) => {
@@ -177,7 +197,7 @@ export function VendorsView({
           })}
         </div>
 
-        {/* Bottom Sub-Category Quick Strip (Planitall Screen 2 footer bar) */}
+        {/* Sub-Category Quick Strip */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-b border-stone-line py-4 text-xs">
           <button
             type="button"
@@ -188,7 +208,7 @@ export function VendorsView({
                 : 'text-slate-muted hover:text-obsidian'
             }`}
           >
-            All Categories
+            All Services
           </button>
           {SUB_CATEGORY_STRIP.map((sub) => (
             <button
@@ -207,7 +227,7 @@ export function VendorsView({
         </div>
       </section>
 
-      {/* Filterable Vendor Grid */}
+      {/* Filterable Provider Grid (each provider shown once!) */}
       <section
         id="vendor-directory-grid"
         className="mx-auto max-w-[1320px] px-6 pb-8 lg:px-10"
@@ -215,7 +235,8 @@ export function VendorsView({
         <div className="flex flex-col items-start justify-between gap-4 border-b border-stone-line pb-5 lg:flex-row lg:items-center">
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-xs font-medium text-obsidian tabular-nums">
-              {filteredVendors.length} {filteredVendors.length === 1 ? 'vendor' : 'vendors'}
+              {filteredVendors.length}{' '}
+              {filteredVendors.length === 1 ? 'provider' : 'providers'}
             </span>
             <span aria-hidden="true" className="text-stone-line">·</span>
             <button
@@ -258,7 +279,7 @@ export function VendorsView({
           </div>
 
           <div className="flex items-center gap-2 text-xs">
-            <label htmlFor="vendor-sort" className="text-slate-muted whitespace-nowrap">
+            <label htmlFor="vendor-sort" className="whitespace-nowrap text-slate-muted">
               Sort by
             </label>
             <select
@@ -278,21 +299,29 @@ export function VendorsView({
 
         {filteredVendors.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="font-serif text-2xl text-obsidian">No vendors match your search</p>
+            <p className="font-serif text-2xl text-obsidian">No providers match your search</p>
             <p className="mt-2 text-sm text-slate-muted">
-              Clear your filters or explore another wedding category above.
+              Clear your filters or explore another service category above.
             </p>
           </div>
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
             {filteredVendors.map((vendor) => {
               const saved = wishlistIds.includes(vendor.id);
-              const comparing = compareIds.includes(vendor.id);
+              const comparing = isVendorInAnyCompare(compareByCategory, vendor.id);
+              const categories = getProviderCategories(vendor);
+              const activeService = concreteCategory
+                ? getProviderServiceForCategory(vendor, concreteCategory)
+                : null;
+              const displayPrice = activeService
+                ? activeService.startingPrice
+                : getProviderLowestPrice(vendor);
+
               return (
                 <article key={vendor.id} className="group flex flex-col">
                   <button
                     type="button"
-                    onClick={() => onSelectVendor(vendor)}
+                    onClick={() => onSelectVendor(vendor, 'overview', concreteCategory)}
                     className="cursor-pointer text-left"
                   >
                     <EditorialImage
@@ -306,19 +335,24 @@ export function VendorsView({
 
                   <div className="mt-4 flex-1">
                     <p className="text-[12px] text-slate-muted">
-                      {vendor.category}
-                      <span aria-hidden="true" className="mx-1.5">·</span>
                       {vendor.area}
-                      {vendor.hasSpecialOffer && vendor.offerLabel ? (
+                      <span aria-hidden="true" className="mx-1.5">·</span>
+                      <span className="tabular-nums">
+                        {categories.length}{' '}
+                        {categories.length === 1 ? 'service' : 'services'}
+                      </span>
+                      {categories.length >= 3 && (
                         <>
                           <span aria-hidden="true" className="mx-1.5">·</span>
-                          <span className="font-medium text-champagne-deep">Special offer</span>
+                          <span className="font-medium text-champagne-deep">
+                            Full-service
+                          </span>
                         </>
-                      ) : null}
+                      )}
                     </p>
                     <button
                       type="button"
-                      onClick={() => onSelectVendor(vendor)}
+                      onClick={() => onSelectVendor(vendor, 'overview', concreteCategory)}
                       className="mt-1 cursor-pointer text-left font-serif text-2xl font-medium text-obsidian transition-colors hover:text-champagne-deep"
                     >
                       {vendor.name}
@@ -326,14 +360,30 @@ export function VendorsView({
                     <p className="mt-1.5 text-sm leading-relaxed text-slate-muted">
                       {vendor.tagline}
                     </p>
-                    <p className="mt-2 text-xs text-slate-muted tabular-nums">
-                      {vendor.rating.toFixed(1)} ({vendor.reviewCount}) · Up to {vendor.capacityMax} guests
-                    </p>
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {categories.slice(0, 3).map((cat) => (
+                        <span
+                          key={cat}
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] ${
+                            cat === concreteCategory
+                              ? 'bg-obsidian text-alabaster'
+                              : 'bg-silk text-charcoal'
+                          }`}
+                        >
+                          {cat}
+                        </span>
+                      ))}
+                      {categories.length > 3 && (
+                        <span className="rounded-full bg-silk px-2.5 py-0.5 text-[11px] text-slate-muted tabular-nums">
+                          +{categories.length - 3} more
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="mt-5 flex items-center justify-between border-t border-stone-line pt-4">
                     <span className="text-sm font-semibold text-obsidian tabular-nums">
-                      From {formatCurrency(vendor.startingPrice)}
+                      From {formatCurrency(displayPrice)}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <button
@@ -350,8 +400,8 @@ export function VendorsView({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onToggleCompare(vendor.id)}
-                        aria-label={comparing ? `Remove ${vendor.name} from comparison` : `Add ${vendor.name} to comparison`}
+                        onClick={() => onCompareClick(vendor, concreteCategory)}
+                        aria-label={comparing ? `Manage comparison for ${vendor.name}` : `Compare ${vendor.name}`}
                         className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors ${
                           comparing
                             ? 'border-obsidian bg-obsidian text-alabaster'
@@ -370,7 +420,7 @@ export function VendorsView({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onSelectVendor(vendor, 'book')}
+                        onClick={() => onSelectVendor(vendor, 'book', concreteCategory)}
                         aria-label={`Book ${vendor.name}`}
                         className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-obsidian px-3.5 text-xs font-medium text-alabaster transition-colors hover:bg-champagne-deep"
                       >
